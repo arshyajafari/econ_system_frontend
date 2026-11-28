@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { SearchableDropdown } from "./SearchableDropdown";
 
 export type SearchableCustomer = {
   id: string;
@@ -144,7 +145,8 @@ export function SearchableCustomerSelect({
       </div>
 
       {isOpen ? (
-        <div id={listboxId} role="listbox" className="absolute inset-x-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
+        <SearchableDropdown anchorRef={inputRef} open={isOpen} id={listboxId} className={"max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"}>
+
           {loading ? (
             <div className="px-4 py-6 text-center text-sm text-gray-500">در حال جستجو...</div>
           ) : options.length ? (
@@ -171,7 +173,8 @@ export function SearchableCustomerSelect({
               {numberFormatter.format(options.length)} مشتری نمایش داده شد؛ برای جستجوی دقیق‌تر تایپ کنید.
             </div>
           ) : null}
-        </div>
+        
+</SearchableDropdown>
       ) : null}
     </div>
   );
