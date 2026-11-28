@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { SearchableDropdown } from "./SearchableDropdown";
 type SearchableProductSelectProps = {
   value: string;
   products: SearchableProduct[];
@@ -159,11 +160,8 @@ export function SearchableProductSelect({
       </div>
 
       {isOpen ? (
-        <div
-          id={listboxId}
-          role="listbox"
-          className="absolute inset-x-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"
-        >
+        <SearchableDropdown anchorRef={inputRef} open={isOpen} id={listboxId} className={"max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"}>
+
           {visibleProducts.length > 0 ? (
             <>
               {visibleProducts.map((product, index) => {
@@ -221,7 +219,8 @@ export function SearchableProductSelect({
               </div>
             </div>
           )}
-        </div>
+        
+</SearchableDropdown>
       ) : null}
     </div>
   );
