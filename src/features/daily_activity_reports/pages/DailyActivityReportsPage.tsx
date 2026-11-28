@@ -37,7 +37,7 @@ const emptyForm = (): FormState => ({
     organization_kind: 'pharmacy',
     contact_name: '',
     contact_type: 'in_person',
-    purpose: '',
+    purpose: 'پیگیری و مذاکره فروش',
     discussion: '',
     note: '',
     employee_question: '',
@@ -209,8 +209,7 @@ export function DailyActivityReportsPage() {
                 organization_name: `${form.organization_kind === 'doctor' ? 'پزشک' : form.organization_kind === 'pharmacy' ? 'داروخانه' : 'سایر'}: ${form.organization_name.trim()}`,
                 purpose: form.purpose.trim() || 'پیگیری و مذاکره فروش',
                 discussion: form.note.trim() || 'ثبت نشده',
-                outcome: form.note.trim() || 'ثبت نشده',
-                employee_question: null,
+                outcome: 'ثبت نشده',
                 audience_feedback: null,
                 visit_time: form.visit_time || null,
                 contact_name: (form.contact_name ?? '').trim() || null,
@@ -322,6 +321,7 @@ export function DailyActivityReportsPage() {
                         <label className="space-y-1 text-sm">
                             <span className="font-semibold text-slate-700">موضوع فعالیت</span>
                             <select value={form.purpose} onChange={(e) => updateField('purpose', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                                {!['معرفی محصولات', 'مذاکره فروش', 'پیگیری سفارش', 'پیگیری پرداخت', 'رفع مشکل یا پاسخ به اعتراض', 'پیگیری و مذاکره فروش'].includes(form.purpose) && <option value={form.purpose}>{form.purpose}</option>}
                                 <option value="معرفی محصولات">معرفی محصولات</option>
                                 <option value="مذاکره فروش">مذاکره فروش</option>
                                 <option value="پیگیری سفارش">پیگیری سفارش</option>
