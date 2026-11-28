@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { SearchableDropdown } from "./SearchableDropdown";
 import type { Doctor } from "../features/doctors/types/doctor";
 
 export type SearchableDoctor = Pick<
@@ -180,11 +181,8 @@ export function SearchableDoctorSelect({
       </div>
 
       {isOpen ? (
-        <div
-          id={listboxId}
-          role="listbox"
-          className="absolute inset-x-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"
-        >
+        <SearchableDropdown anchorRef={inputRef} open={isOpen} id={listboxId} className={"max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"}>
+
           {loading ? (
             <div className="px-4 py-6 text-center text-sm text-gray-500">
               در حال جستجو...
@@ -232,7 +230,8 @@ export function SearchableDoctorSelect({
               </div>
             </div>
           )}
-        </div>
+        
+</SearchableDropdown>
       ) : null}
     </div>
   );
