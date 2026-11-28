@@ -24,10 +24,7 @@ export function SearchableDropdown({
   const [position, setPosition] = useState<DropdownPosition | null>(null);
 
   useLayoutEffect(() => {
-    if (!open) {
-      setPosition(null);
-      return;
-    }
+    if (!open) return;
 
     const updatePosition = () => {
       const anchor = anchorRef.current;
