@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { SearchableDropdown } from "./SearchableDropdown";
 
 export type SearchableOption = {
   value: string;
@@ -21,6 +22,7 @@ function normalize(value: string): string {
 
 export function SearchableOptionSelect({ value, options, onChange, placeholder = "برای جستجو تایپ کنید...", disabled = false, required = false }: SearchableOptionSelectProps) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const selected = options.find((option) => option.value === value);
@@ -43,6 +45,7 @@ export function SearchableOptionSelect({ value, options, onChange, placeholder =
   return (
     <div ref={rootRef} className="relative">
       <input
+        ref={inputRef}
         type="text"
         role="combobox"
         aria-expanded={open}
@@ -74,7 +77,8 @@ export function SearchableOptionSelect({ value, options, onChange, placeholder =
         className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-500 disabled:bg-gray-100"
       />
       {open ? (
-        <div role="listbox" className="absolute inset-x-0 z-50 mt-1 max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl">
+        <SearchableDropdown anchorRef={inputRef} open={open} className={"max-h-72 overflow-y-auto rounded-lg border border-gray-200 bg-white p-1 shadow-xl"}>
+
           {filteredOptions.length ? filteredOptions.map((option) => (
             <button key={option.value} type="button" role="option" aria-selected={option.value === value}
               onMouseDown={(event) => event.preventDefault()}
@@ -84,7 +88,8 @@ export function SearchableOptionSelect({ value, options, onChange, placeholder =
               {option.description ? <span className="mt-0.5 block text-xs text-gray-500">{option.description}</span> : null}
             </button>
           )) : <div className="px-3 py-5 text-center text-sm text-gray-500">موردی با این مشخصات پیدا نشد.</div>}
-        </div>
+        
+</SearchableDropdown>
       ) : null}
     </div>
   );
