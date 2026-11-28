@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { SearchableDropdown } from "./SearchableDropdown";
 import type { Order } from "../features/orders/types/order";
 
 type SearchableOrderSelectProps = {
@@ -121,7 +122,8 @@ export function SearchableOrderSelect({
         <button type="button" tabIndex={-1} disabled={disabled} onMouseDown={(event) => event.preventDefault()} onClick={() => { inputRef.current?.focus(); setIsOpen(true); }} className="px-3 text-gray-400 hover:text-gray-700" aria-label="باز کردن فهرست سفارش‌ها">⌄</button>
       </div>
       {isOpen ? (
-        <div id={listboxId} role="listbox" className="absolute inset-x-0 z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
+        <SearchableDropdown anchorRef={inputRef} open={isOpen} id={listboxId} className={"max-h-80 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl"}>
+
           {loading ? (
             <div className="px-4 py-6 text-center text-sm text-gray-500">در حال جستجو...</div>
           ) : options.length ? (
@@ -134,7 +136,8 @@ export function SearchableOrderSelect({
           ) : (
             <div className="px-4 py-6 text-center text-sm text-gray-500">سفارشی با این مشخصات پیدا نشد.</div>
           )}
-        </div>
+        
+</SearchableDropdown>
       ) : null}
     </div>
   );
