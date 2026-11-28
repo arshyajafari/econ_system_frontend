@@ -21,7 +21,7 @@ import {
     type DailyActivityReportInput,
 } from '../services/dailyActivityReportsApi';
 
-type FormState = DailyActivityReportInput;
+type FormState = DailyActivityReportInput & { note: string; organization_kind: 'doctor' | 'pharmacy' | 'other' };
 const today = () => {
     const d = new Date();
     return [
@@ -34,10 +34,12 @@ const emptyForm = (): FormState => ({
     visit_date: today(),
     visit_time: '',
     organization_name: '',
+    organization_kind: 'pharmacy',
     contact_name: '',
     contact_type: 'in_person',
     purpose: '',
     discussion: '',
+    note: '',
     employee_question: '',
     audience_feedback: '',
     outcome: '',
@@ -149,7 +151,9 @@ export function DailyActivityReportsPage() {
         setForm({
             visit_date: row.visit_date,
             visit_time: row.visit_time?.slice(0, 5) ?? '',
-            organization_name: row.organization_name,
+            organization_name: row.organization_name.replace(/^(پزشک|داروخانه|سایر)\s*:\s*/, ''),
+            organization_kind: row.organization_name.startsWith('پزشک:') ? 'doctor' : row.organization_name.startsWith('سایر:') ? 'other' : 'pharmacy',
+            note: row.discussion && row.discussion !== 'ثبت نشده' ? row.discussion : (row.outcome === 'ثبت نشده' ? '' : row.outcome),
             contact_name: row.contact_name ?? '',
             contact_type: row.contact_type,
             purpose: row.purpose,
@@ -202,6 +206,12 @@ export function DailyActivityReportsPage() {
         try {
             const payload = {
                 ...form,
+                organization_name: `${form.organization_kind === 'doctor' ? 'پزشک' : form.organization_kind === 'pharmacy' ? 'داروخانه' : 'سایر'}: ${form.organization_name.trim()}`,
+                purpose: form.purpose.trim() || 'پیگیری و مذاکره فروش',
+                discussion: form.note.trim() || 'ثبت نشده',
+                outcome: form.note.trim() || 'ثبت نشده',
+                employee_question: null,
+                audience_feedback: null,
                 visit_time: form.visit_time || null,
                 contact_name: (form.contact_name ?? '').trim() || null,
                 employee_question: (form.employee_question ?? '').trim() || null,
@@ -283,103 +293,57 @@ export function DailyActivityReportsPage() {
                     </div>
                     <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
                         <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">تاریخ مراجعه</span>
-                            <JalaliDateInput
-                                value={form.visit_date}
-                                onChange={(v) => updateField('visit_date', v)}
-                                required
-                                className="w-full"
-                            />
-                        </label>
-                        <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">
-                                ساعت مراجعه (اختیاری)
-                            </span>
-                            <input
-                                type="time"
-                                value={form.visit_time ?? ''}
-                                onChange={(e) => updateField('visit_time', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                            />
+                            <span className="font-semibold text-slate-700">تاریخ فعالیت</span>
+                            <JalaliDateInput value={form.visit_date} onChange={(v) => updateField('visit_date', v)} required className="w-full" />
                         </label>
                         <label className="space-y-1 text-sm">
                             <span className="font-semibold text-slate-700">نوع ارتباط</span>
-                            <select
-                                value={form.contact_type}
-                                onChange={(e) =>
-                                    updateField('contact_type', e.target.value as ContactType)
-                                }
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                            >
+                            <select value={form.contact_type} onChange={(e) => updateField('contact_type', e.target.value as ContactType)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
                                 <option value="in_person">حضوری</option>
                                 <option value="phone">تلفنی</option>
                             </select>
                         </label>
                         <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">نام مرکز</span>
-                            <input
-                                required
-                                maxLength={180}
-                                value={form.organization_name}
-                                onChange={(e) => updateField('organization_name', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                            />
+                            <span className="font-semibold text-slate-700">نوع مخاطب</span>
+                            <select value={form.organization_kind} onChange={(e) => updateField('organization_kind', e.target.value as FormState['organization_kind'])} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                                <option value="pharmacy">داروخانه</option>
+                                <option value="doctor">پزشک</option>
+                                <option value="other">سایر</option>
+                            </select>
                         </label>
                         <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">نام مخاطب و سمت</span>
-                            <input
-                                maxLength={160}
-                                value={form.contact_name ?? ''}
-                                onChange={(e) => updateField('contact_name', e.target.value)}
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                            />
+                            <span className="font-semibold text-slate-700">نام پزشک / داروخانه</span>
+                            <input required maxLength={180} value={form.organization_name} onChange={(e) => updateField('organization_name', e.target.value)} placeholder="نام مخاطب یا مرکز را وارد کنید" className="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
                         </label>
                         <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">نتیجه</span>
-                            <select
-                                value={form.result}
-                                onChange={(e) =>
-                                    updateField('result', e.target.value as ActivityResult)
-                                }
-                                className="w-full rounded-xl border border-slate-200 px-3 py-2.5"
-                            >
+                            <span className="font-semibold text-slate-700">نام شخصی که صحبت کردید (اختیاری)</span>
+                            <input maxLength={160} value={form.contact_name ?? ''} onChange={(e) => updateField('contact_name', e.target.value)} placeholder="مثلاً مسئول فنی یا مدیر داروخانه" className="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+                        </label>
+                        <label className="space-y-1 text-sm">
+                            <span className="font-semibold text-slate-700">موضوع فعالیت</span>
+                            <select value={form.purpose} onChange={(e) => updateField('purpose', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                                <option value="معرفی محصولات">معرفی محصولات</option>
+                                <option value="مذاکره فروش">مذاکره فروش</option>
+                                <option value="پیگیری سفارش">پیگیری سفارش</option>
+                                <option value="پیگیری پرداخت">پیگیری پرداخت</option>
+                                <option value="رفع مشکل یا پاسخ به اعتراض">رفع مشکل یا پاسخ به اعتراض</option>
+                                <option value="پیگیری و مذاکره فروش">سایر / پیگیری و مذاکره</option>
+                            </select>
+                        </label>
+                        <label className="space-y-1 text-sm">
+                            <span className="font-semibold text-slate-700">نتیجه فعالیت</span>
+                            <select value={form.result} onChange={(e) => updateField('result', e.target.value as ActivityResult)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
                                 <option value="positive">مثبت</option>
-                                <option value="neutral">خنثی</option>
-                                <option value="negative">منفی</option>
                                 <option value="follow_up">نیازمند پیگیری</option>
+                                <option value="neutral">بدون نتیجه مشخص</option>
+                                <option value="negative">ناموفق</option>
                             </select>
                         </label>
                     </div>
-                    <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
-                        {(
-                            [
-                                ['purpose', 'هدف از مراجعه', true],
-                                ['discussion', 'شرح مذاکرات', true],
-                                [
-                                    'employee_question',
-                                    'سؤال یا موضوع مطرح‌شده توسط شما (اختیاری)',
-                                    false,
-                                ],
-                                ['audience_feedback', 'بازخورد مخاطب (اختیاری)', false],
-                                ['outcome', 'نتیجه و جمع‌بندی مراجعه', true],
-                            ] as const
-                        ).map(([key, label, required]) => (
-                            <div key={key}>
-                                <label className="space-y-1 font-semibold text-sm text-slate-700">
-                                    {label}
-                                </label>
-                                <textarea
-                                    required={required}
-                                    rows={
-                                        key === 'discussion' || key === 'audience_feedback' ? 3 : 2
-                                    }
-                                    value={form[key] ?? ''}
-                                    onChange={(e) => updateField(key, e.target.value)}
-                                    className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-400"
-                                />
-                            </div>
-                        ))}
-                    </div>
+                    <label className="block space-y-1 text-sm">
+                        <span className="font-semibold text-slate-700">توضیح کوتاه (اختیاری)</span>
+                        <textarea rows={2} maxLength={10000} value={form.note} onChange={(e) => updateField('note', e.target.value)} placeholder="فقط نکته مهم مکالمه یا اقدام بعدی را در یک یا دو جمله بنویسید..." className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-400" />
+                    </label>
 
                     <div className="flex justify-end gap-2">
                         <Button variant="secondary" size="md"
