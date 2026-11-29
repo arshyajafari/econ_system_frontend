@@ -179,7 +179,7 @@ export function ScientificVisitorInventoryPage() {
         return () => {
             cancelled = true;
         };
-    }, [isManager, refreshKey]);
+    }, [isManager, isAdmin, user?.employee.id, refreshKey]);
 
     const selectedBatch = useMemo(
         () => batches.find((batch) => batch.id === batchId) ?? null,
