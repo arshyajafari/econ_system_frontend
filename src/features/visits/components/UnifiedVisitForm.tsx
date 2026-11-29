@@ -28,7 +28,7 @@ type DraftSample = {
     saved: boolean;
 };
 type Props = {
-    isScientificVisitor: boolean;
+    usesScientificInventory: boolean;
     employeeId?: string;
     onSaved: (visit: Visit) => void;
     onCancel: () => void;
@@ -41,7 +41,7 @@ const today = () => {
 const inputClass =
     'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900 disabled:bg-gray-100';
 
-export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onCancel }: Props) {
+export function UnifiedVisitForm({ usesScientificInventory, employeeId, onSaved, onCancel }: Props) {
     const [doctor, setDoctor] = useState<SearchableDoctor | null>(null);
     const [date, setDate] = useState(today());
     const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
@@ -61,11 +61,11 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
 
     useEffect(() => {
         let active = true;
-        void getVisitSampleProducts(isScientificVisitor, employeeId)
+        void getVisitSampleProducts(usesScientificInventory, employeeId)
             .then((result) => {
                 if (active) {
                     setProducts(result as VisitSampleProduct[]);
-                    if (isScientificVisitor && result.length > 0) {
+                    if (usesScientificInventory && result.length > 0) {
                         setSamples((current) =>
                             current.length
                                 ? current
@@ -95,7 +95,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
         return () => {
             active = false;
         };
-    }, [isScientificVisitor, employeeId]);
+    }, [usesScientificInventory, employeeId]);
 
     function updateSample(key: string, patch: Partial<DraftSample>) {
         setSamples((current) =>
@@ -140,7 +140,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
             setError('تاریخ، ساعت و هدف ویزیت الزامی است.');
             return;
         }
-        if (isScientificVisitor && (samples.length !== 1 || !samples[0]?.product_id)) {
+        if (usesScientificInventory && (samples.length !== 1 || !samples[0]?.product_id)) {
             setError('برای ثبت ویزیت، یک محصول از موجودی قابل استفاده خود انتخاب کنید.');
             return;
         }
@@ -160,7 +160,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
             })
         ) {
             setError(
-                isScientificVisitor
+                usesScientificInventory
                     ? 'برای هر سمپل محصولی از موجودی قابل استفاده خودتان و تعداد صحیح در محدوده موجودی انتخاب کنید.'
                     : 'برای هر ردیف سمپل، محصول و تعداد صحیحِ بزرگ‌تر از صفر انتخاب کنید.'
             );
@@ -174,7 +174,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
         }
         setSaving(true);
         try {
-            if (isScientificVisitor) {
+            if (usesScientificInventory) {
                 const sample = samples[0];
                 if (!sample) throw new Error('یک محصول از موجودی ویزیتور انتخاب کنید.');
                 const data: VisitFormData = {
@@ -218,7 +218,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
                 };
                 await createVisitSample(data);
                 updateSample(sample.key, { saved: true });
-                if (isScientificVisitor) {
+                if (usesScientificInventory) {
                     setProducts((current) =>
                         current
                             .map((product) =>
@@ -244,7 +244,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
             onSaved(visit);
         } catch (e: unknown) {
             setError(e instanceof ApiError ? e.message : 'ذخیره اطلاعات کامل نشد.');
-            if (isScientificVisitor) {
+            if (usesScientificInventory) {
                 setNotice(
                     'ثبت ویزیت و نمونه به‌صورت یکپارچه انجام می‌شود؛ در صورت خطای اعتبارسنجی، هیچ‌کدام ثبت نمی‌شوند. اگر پاسخ شبکه نامشخص بود، دوباره تلاش کنید؛ شناسه عملیات از ثبت تکراری جلوگیری می‌کند.'
                 );
@@ -376,7 +376,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
                         ) : null}
                         {!productsLoading && products.length === 0 ? (
                             <p className="py-4 text-sm text-amber-700">
-                                {isScientificVisitor
+                                {usesScientificInventory
                                     ? 'در حال حاضر موجودی قابل استفاده‌ای برای حساب شما ثبت نشده است؛ پس از تخصیص موجودی، محصولات در این فهرست نمایش داده می‌شوند.'
                                     : 'فهرست محصولی برای انتخاب دریافت نشد. می‌توانید ویزیت را بدون سمپل ثبت کنید.'}
                             </p>
@@ -398,7 +398,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
                                                 <div className="rounded-lg border bg-gray-50 px-3 py-2.5">
                                                     {sample.product_title || 'محصول ثبت‌شده'}
                                                 </div>
-                                            ) : isScientificVisitor ? (
+                                            ) : usesScientificInventory ? (
                                                 <SearchableProductSelect
                                                     value={sample.product_id}
                                                     products={products.filter(
@@ -504,7 +504,7 @@ export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onC
                                                     ثبت شد
                                                 </span>
                                             ) : null}
-                                            {!isScientificVisitor ? (
+                                            {!usesScientificInventory ? (
                                                 <Button
                                                     variant="danger"
                                                     type="button"
