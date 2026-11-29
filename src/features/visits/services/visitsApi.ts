@@ -54,6 +54,7 @@ export async function getVisitSampleProducts(isScientificVisitor = false, employ
     for (let page = 2; page <= lastPage; page += 1) {
       const response = await getScientificInventory({
         available_only: true,
+        employee_id: employeeId || undefined,
         per_page: 100,
         page,
         sort: "-last_received_at",
