@@ -291,7 +291,7 @@ export function VisitsPage() {
                     />
                 ) : formOpen && !editing ? (
                     <UnifiedVisitForm
-                        isScientificVisitor={isScientificVisitor || isAdmin}
+                        usesScientificInventory={isScientificVisitor || isAdmin}
                         employeeId={isAdmin ? user?.employee.id : undefined}
                         onSaved={(saved) => {
                             setVisits((current) =>
