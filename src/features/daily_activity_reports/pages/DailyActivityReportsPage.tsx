@@ -210,7 +210,6 @@ export function DailyActivityReportsPage() {
                 purpose: form.purpose.trim() || 'پیگیری و مذاکره فروش',
                 discussion: form.note.trim() || 'ثبت نشده',
                 outcome: 'ثبت نشده',
-                audience_feedback: null,
                 visit_time: form.visit_time || null,
                 contact_name: (form.contact_name ?? '').trim() || null,
                 employee_question: (form.employee_question ?? '').trim() || null,
