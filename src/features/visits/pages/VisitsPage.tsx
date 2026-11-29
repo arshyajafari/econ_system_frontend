@@ -291,7 +291,8 @@ export function VisitsPage() {
                     />
                 ) : formOpen && !editing ? (
                     <UnifiedVisitForm
-                        isScientificVisitor={isScientificVisitor}
+                        isScientificVisitor={isScientificVisitor || isAdmin}
+                        employeeId={isAdmin ? user?.employee.id : undefined}
                         onSaved={(saved) => {
                             setVisits((current) =>
                                 [saved, ...current.filter((item) => item.id !== saved.id)].slice(
