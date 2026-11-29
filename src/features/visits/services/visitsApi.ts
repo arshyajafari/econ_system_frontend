@@ -40,10 +40,11 @@ export async function createVisitSample(data: VisitSampleFormData): Promise<Visi
   return r.data;
 }
 
-export async function getVisitSampleProducts(isScientificVisitor = false): Promise<VisitSampleProduct[]> {
+export async function getVisitSampleProducts(isScientificVisitor = false, employeeId?: string): Promise<VisitSampleProduct[]> {
   if (isScientificVisitor) {
     const firstPage = await getScientificInventory({
       available_only: true,
+      employee_id: employeeId || undefined,
       per_page: 100,
       page: 1,
       sort: "-last_received_at",
