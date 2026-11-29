@@ -365,18 +365,18 @@ export function DailyActivityReportsPage() {
                     </section>
 
                     <div className="flex flex-wrap justify-start gap-2 border-t border-slate-100 pt-4">
+                        <Button variant="primary" type="submit"
+                            disabled={saving}
+                            className="rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-50"
+                        >
+                            {saving ? 'در حال ذخیره...' : editing ? 'ذخیره تغییرات' : 'ثبت گزارش'}
+                        </Button>
                         <Button variant="secondary" size="md"
                             type="button"
                             onClick={() => setFormOpen(false)}
                             className="rounded-xl border border-slate-200 px-4 py-2.5 text-sm"
                         >
                             انصراف
-                        </Button>
-                        <Button variant="primary" type="submit"
-                            disabled={saving}
-                            className="rounded-lg bg-gray-900 px-5 py-2.5 text-sm font-bold text-white disabled:opacity-50"
-                        >
-                            {saving ? 'در حال ذخیره...' : editing ? 'ذخیره تغییرات' : 'ثبت گزارش'}
                         </Button>
                     </div>
                 </form>
