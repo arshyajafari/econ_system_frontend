@@ -42,7 +42,8 @@ async function fetchAllPages<T>(
 export function ScientificVisitorInventoryPage() {
     const { user } = useAuth();
     const roles = user?.roles ?? [];
-    const isManager = roles.includes('admin') || roles.includes('accountant');
+    const isAdmin = roles.includes('admin');
+    const isManager = isAdmin || roles.includes('accountant');
     const isScientificVisitor = roles.includes('scientific visitor');
 
     const [items, setItems] = useState<ScientificInventoryItem[]>([]);
@@ -143,7 +144,7 @@ export function ScientificVisitorInventoryPage() {
                 per_page: 100,
                 page,
             })).then((results) => results.filter((employee) =>
-                employee.user?.roles?.some((role) => role === 'scientific visitor' || role === 'admin')
+                employee.user?.roles?.includes('scientific visitor') || (isAdmin && employee.id === user?.employee.id)
             )), 
             fetchAllPages((page) => getInventory({ sort: '-created_at', per_page: 100, page })),
         ])
