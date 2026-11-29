@@ -139,11 +139,12 @@ export function ScientificVisitorInventoryPage() {
         }
         Promise.all([
             fetchAllPages((page) => getEmployees({
-                activity_type: 'scientific_visitor',
                 status: 'active',
                 per_page: 100,
                 page,
-            })),
+            })).then((results) => results.filter((employee) =>
+                employee.user?.roles?.some((role) => role === 'scientific visitor' || role === 'admin')
+            )), 
             fetchAllPages((page) => getInventory({ sort: '-created_at', per_page: 100, page })),
         ])
             .then(([employeeResults, inventoryResults]) => {
@@ -332,7 +333,7 @@ export function ScientificVisitorInventoryPage() {
                             value={employeeId}
                             disabled={saving}
                             required
-                            placeholder="جستجوی ویزیتور علمی..."
+                            placeholder="جستجوی ویزیتور علمی یا حساب ادمین..."
                             options={employees.map((employee) => ({
                                 value: employee.id,
                                 label: `${employee.code} — ${employee.first_name} ${employee.last_name}`,
@@ -422,10 +423,10 @@ export function ScientificVisitorInventoryPage() {
                 <div className={`ui-filter-grid ${isManager ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1'}`}>
                     {isManager ? (
                         <label className="ui-filter-field">
-                            <span className="ui-filter-label">ویزیتور علمی</span>
+                            <span className="ui-filter-label">ویزیتور علمی / حساب ادمین</span>
                             <SearchableOptionSelect
                                 value={filterEmployeeId}
-                                placeholder="جستجوی ویزیتور..."
+                                placeholder="جستجوی ویزیتور یا ادمین..."
                                 options={[
                                     { value: '', label: 'همه ویزیتورها' },
                                     ...employees.map((employee) => ({
