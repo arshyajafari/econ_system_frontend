@@ -29,6 +29,7 @@ type DraftSample = {
 };
 type Props = {
     isScientificVisitor: boolean;
+    employeeId?: string;
     onSaved: (visit: Visit) => void;
     onCancel: () => void;
 };
@@ -40,7 +41,7 @@ const today = () => {
 const inputClass =
     'w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-gray-900 disabled:bg-gray-100';
 
-export function UnifiedVisitForm({ isScientificVisitor, onSaved, onCancel }: Props) {
+export function UnifiedVisitForm({ isScientificVisitor, employeeId, onSaved, onCancel }: Props) {
     const [doctor, setDoctor] = useState<SearchableDoctor | null>(null);
     const [date, setDate] = useState(today());
     const [time, setTime] = useState(() => new Date().toTimeString().slice(0, 5));
@@ -60,7 +61,7 @@ export function UnifiedVisitForm({ isScientificVisitor, onSaved, onCancel }: Pro
 
     useEffect(() => {
         let active = true;
-        void getVisitSampleProducts(isScientificVisitor)
+        void getVisitSampleProducts(isScientificVisitor, employeeId)
             .then((result) => {
                 if (active) {
                     setProducts(result as VisitSampleProduct[]);
@@ -94,7 +95,7 @@ export function UnifiedVisitForm({ isScientificVisitor, onSaved, onCancel }: Pro
         return () => {
             active = false;
         };
-    }, [isScientificVisitor]);
+    }, [isScientificVisitor, employeeId]);
 
     function updateSample(key: string, patch: Partial<DraftSample>) {
         setSamples((current) =>
