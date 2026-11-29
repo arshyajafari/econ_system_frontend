@@ -282,44 +282,49 @@ export function DailyActivityReportsPage() {
             {formOpen && (
                 <form
                     onSubmit={submit}
-                    className="space-y-4 rounded-xl border border-slate-200 bg-white p-4 shadow-sm md:p-5"
+                    dir="rtl"
+                    className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6"
                 >
-                    <div className="flex items-center justify-between">
-                        <h2 className="font-bold text-slate-900">
+                    <div className="border-b border-slate-100 pb-3">
+                        <h2 className="text-base font-bold text-slate-900">
                             {editing ? 'ویرایش گزارش فعالیت' : 'ثبت گزارش فعالیت'}
                         </h2>
+                        <p className="mt-1 text-xs text-slate-500">
+                            اطلاعات مراجعه را وارد کنید؛ نوشتن توضیح تکمیلی اختیاری است.
+                        </p>
                     </div>
-                    <div className="grid gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
-                        <label className="space-y-1 text-sm">
+
+                    <div className="grid grid-cols-1 gap-x-4 gap-y-4 md:grid-cols-2 lg:grid-cols-3">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
                             <span className="font-semibold text-slate-700">تاریخ فعالیت</span>
                             <JalaliDateInput value={form.visit_date} onChange={(v) => updateField('visit_date', v)} required className="w-full" />
                         </label>
-                        <label className="space-y-1 text-sm">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
                             <span className="font-semibold text-slate-700">نوع ارتباط</span>
-                            <select value={form.contact_type} onChange={(e) => updateField('contact_type', e.target.value as ContactType)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                            <select value={form.contact_type} onChange={(e) => updateField('contact_type', e.target.value as ContactType)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 <option value="in_person">حضوری</option>
                                 <option value="phone">تلفنی</option>
                             </select>
                         </label>
-                        <label className="space-y-1 text-sm">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
                             <span className="font-semibold text-slate-700">نوع مخاطب</span>
-                            <select value={form.organization_kind} onChange={(e) => updateField('organization_kind', e.target.value as FormState['organization_kind'])} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                            <select value={form.organization_kind} onChange={(e) => updateField('organization_kind', e.target.value as FormState['organization_kind'])} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 <option value="pharmacy">داروخانه</option>
                                 <option value="doctor">پزشک</option>
                                 <option value="other">سایر</option>
                             </select>
                         </label>
-                        <label className="space-y-1 text-sm">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
                             <span className="font-semibold text-slate-700">نام پزشک / داروخانه</span>
-                            <input required maxLength={180} value={form.organization_name} onChange={(e) => updateField('organization_name', e.target.value)} placeholder="نام مخاطب یا مرکز را وارد کنید" className="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+                            <input required maxLength={180} value={form.organization_name} onChange={(e) => updateField('organization_name', e.target.value)} placeholder="نام مخاطب یا مرکز را وارد کنید" className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                         </label>
-                        <label className="space-y-1 text-sm">
-                            <span className="font-semibold text-slate-700">نام شخصی که صحبت کردید (اختیاری)</span>
-                            <input maxLength={160} value={form.contact_name ?? ''} onChange={(e) => updateField('contact_name', e.target.value)} placeholder="مثلاً مسئول فنی یا مدیر داروخانه" className="w-full rounded-xl border border-slate-200 px-3 py-2.5" />
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
+                            <span className="font-semibold text-slate-700">نام شخصی که صحبت کردید <span className="font-normal text-slate-400">(اختیاری)</span></span>
+                            <input maxLength={160} value={form.contact_name ?? ''} onChange={(e) => updateField('contact_name', e.target.value)} placeholder="مثلاً مسئول فنی یا مدیر داروخانه" className="h-11 w-full rounded-xl border border-slate-200 px-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
                         </label>
-                        <label className="space-y-1 text-sm">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm">
                             <span className="font-semibold text-slate-700">موضوع فعالیت</span>
-                            <select value={form.purpose} onChange={(e) => updateField('purpose', e.target.value)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                            <select value={form.purpose} onChange={(e) => updateField('purpose', e.target.value)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 {!['معرفی محصولات', 'مذاکره فروش', 'پیگیری سفارش', 'پیگیری پرداخت', 'رفع مشکل یا پاسخ به اعتراض', 'پیگیری و مذاکره فروش'].includes(form.purpose) && <option value={form.purpose}>{form.purpose}</option>}
                                 <option value="معرفی محصولات">معرفی محصولات</option>
                                 <option value="مذاکره فروش">مذاکره فروش</option>
@@ -329,9 +334,9 @@ export function DailyActivityReportsPage() {
                                 <option value="پیگیری و مذاکره فروش">سایر / پیگیری و مذاکره</option>
                             </select>
                         </label>
-                        <label className="space-y-1 text-sm">
+                        <label className="flex min-w-0 flex-col gap-1.5 text-sm lg:col-span-1">
                             <span className="font-semibold text-slate-700">نتیجه فعالیت</span>
-                            <select value={form.result} onChange={(e) => updateField('result', e.target.value as ActivityResult)} className="w-full rounded-xl border border-slate-200 px-3 py-2.5">
+                            <select value={form.result} onChange={(e) => updateField('result', e.target.value as ActivityResult)} className="h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-blue-100">
                                 <option value="positive">مثبت</option>
                                 <option value="follow_up">نیازمند پیگیری</option>
                                 <option value="neutral">بدون نتیجه مشخص</option>
@@ -339,12 +344,27 @@ export function DailyActivityReportsPage() {
                             </select>
                         </label>
                     </div>
-                    <label className="block space-y-1 text-sm">
-                        <span className="font-semibold text-slate-700">توضیح کوتاه (اختیاری)</span>
-                        <textarea rows={2} maxLength={10000} value={form.note} onChange={(e) => updateField('note', e.target.value)} placeholder="فقط نکته مهم مکالمه یا اقدام بعدی را در یک یا دو جمله بنویسید..." className="w-full rounded-xl border border-slate-200 px-3 py-2.5 outline-none focus:border-blue-400" />
-                    </label>
 
-                    <div className="flex justify-end gap-2">
+                    <section className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 md:p-4">
+                        <label className="flex w-full flex-col gap-2 text-sm">
+                            <span className="font-semibold text-slate-700">
+                                توضیح کوتاه <span className="font-normal text-slate-400">(اختیاری)</span>
+                            </span>
+                            <textarea
+                                rows={3}
+                                maxLength={10000}
+                                value={form.note}
+                                onChange={(e) => updateField('note', e.target.value)}
+                                placeholder="مثلاً: درباره شرایط خرید مذاکره شد؛ پیگیری سفارش برای هفته آینده."
+                                className="block min-h-24 w-full max-w-none resize-y rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm leading-7 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                            />
+                            <span className="text-xs text-slate-500">
+                                فقط نکته مهم مکالمه یا اقدام بعدی را در یک یا دو جمله بنویسید.
+                            </span>
+                        </label>
+                    </section>
+
+                    <div className="flex flex-wrap justify-start gap-2 border-t border-slate-100 pt-4">
                         <Button variant="secondary" size="md"
                             type="button"
                             onClick={() => setFormOpen(false)}
