@@ -487,7 +487,7 @@ export function ScientificVisitorInventoryPage() {
                                       'ویزیتور علمی',
                                       'محصول',
                                       'دریافتی',
-                                      'مصرف‌شده',
+                                      'مصرف کل (نمونه و هدیه)',
                                       'موجودی قابل استفاده',
                                       'آخرین تحویل',
                                       'عملیات',
@@ -542,6 +542,11 @@ export function ScientificVisitorInventoryPage() {
                                     </td>
                                     <td className="px-4 py-3">
                                         {numberFormat.format(item.used_quantity)}
+                                        {item.gift_used_quantity ? (
+                                            <div className="text-xs font-normal text-slate-500">
+                                                هدیه: {numberFormat.format(item.gift_used_quantity)}
+                                            </div>
+                                        ) : null}
                                     </td>
                                     <td className="px-4 py-3 font-semibold">
                                         {numberFormat.format(item.available_quantity)}
