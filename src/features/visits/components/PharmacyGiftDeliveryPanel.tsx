@@ -8,20 +8,24 @@ import type { VisitSampleProduct } from "../types/visit";
 import {
   createPharmacyGiftDelivery,
   getPharmacyGiftDeliveries,
+  getPendingPharmacyGiftDeliveries,
   getVisitSampleProducts,
+  reviewPharmacyGiftDelivery,
   searchGiftPharmacies,
   type PharmacyGiftDelivery,
 } from "../services/visitsApi";
 
-type Props = { employeeId?: string; onClose: () => void };
+type Props = { employeeId?: string; isAdmin?: boolean; onClose: () => void };
 
 const today = () => {
   const date = new Date();
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 };
 const numberFormatter = new Intl.NumberFormat("fa-IR");
+const statusLabel = (status: PharmacyGiftDelivery["status"]) =>
+  status === "approved" ? "تأیید شده" : status === "rejected" ? "رد شده" : "در انتظار تأیید";
 
-export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
+export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose }: Props) {
   const [customer, setCustomer] = useState<SearchableCustomer | null>(null);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -30,8 +34,10 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
   const [description, setDescription] = useState("");
   const [products, setProducts] = useState<VisitSampleProduct[]>([]);
   const [history, setHistory] = useState<PharmacyGiftDelivery[]>([]);
+  const [pendingRequests, setPendingRequests] = useState<PharmacyGiftDelivery[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [operationId, setOperationId] = useState(() => crypto.randomUUID());
@@ -40,40 +46,22 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [availableProducts, deliveries] = await Promise.all([
+      const [availableProducts, deliveries, pending] = await Promise.all([
         getVisitSampleProducts(true, employeeId),
         getPharmacyGiftDeliveries(),
+        isAdmin ? getPendingPharmacyGiftDeliveries() : Promise.resolve([]),
       ]);
       setProducts(availableProducts);
       setHistory(deliveries);
+      setPendingRequests(pending);
     } catch (e: unknown) {
       setError(e instanceof ApiError ? e.message : "دریافت موجودی یا سوابق هدایا ناموفق بود.");
     } finally {
       setLoading(false);
     }
-  }, [employeeId]);
+  }, [employeeId, isAdmin]);
 
-  useEffect(() => {
-    let active = true;
-    Promise.all([
-      getVisitSampleProducts(true, employeeId),
-      getPharmacyGiftDeliveries(),
-    ])
-      .then(([availableProducts, deliveries]) => {
-        if (!active) return;
-        setProducts(availableProducts);
-        setHistory(deliveries);
-      })
-      .catch((e: unknown) => {
-        if (active) {
-          setError(e instanceof ApiError ? e.message : "دریافت موجودی یا سوابق هدایا ناموفق بود.");
-        }
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => { active = false; };
-  }, [employeeId]);
+  useEffect(() => { void load(); }, [load]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -81,22 +69,12 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
     setNotice(null);
     const selectedProduct = products.find((item) => item.id === productId);
     const count = Number(quantity);
-    if (!customer) {
-      setError("ابتدا داروخانه را انتخاب کنید.");
-      return;
-    }
-    if (!selectedProduct) {
-      setError("محصول را از موجودی تخصیص‌یافته خود انتخاب کنید.");
-      return;
-    }
+    if (!customer) return setError("ابتدا داروخانه را انتخاب کنید.");
+    if (!selectedProduct) return setError("محصول را از موجودی تخصیص‌یافته خود انتخاب کنید.");
     if (!Number.isInteger(count) || count < 1 || count > (selectedProduct.available_quantity ?? 0)) {
-      setError("تعداد باید عدد صحیح و در محدوده موجودی قابل استفاده باشد.");
-      return;
+      return setError("تعداد باید عدد صحیح و در محدوده موجودی قابل استفاده باشد.");
     }
-    if (!deliveredAt || !time) {
-      setError("تاریخ و ساعت تحویل را وارد کنید.");
-      return;
-    }
+    if (!deliveredAt || !time) return setError("تاریخ و ساعت تحویل را وارد کنید.");
 
     setSaving(true);
     try {
@@ -108,7 +86,7 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
         description,
         client_operation_id: operationId,
       });
-      setNotice("تحویل هدیه ثبت شد و از موجودی تخصیص‌یافته شما کسر شد.");
+      setNotice("درخواست هدیه ارسال شد؛ موجودی تا زمان بررسی ادمین رزرو شده است.");
       setCustomer(null);
       setProductId("");
       setQuantity("1");
@@ -116,9 +94,25 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
       setOperationId(crypto.randomUUID());
       await load();
     } catch (e: unknown) {
-      setError(e instanceof ApiError ? e.message : "ثبت تحویل هدیه انجام نشد.");
+      setError(e instanceof ApiError ? e.message : "ارسال درخواست هدیه انجام نشد.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function review(id: string, decision: "approve" | "reject") {
+    if (reviewingId) return;
+    setReviewingId(id);
+    setError(null);
+    setNotice(null);
+    try {
+      await reviewPharmacyGiftDelivery(id, decision);
+      setNotice(decision === "approve" ? "درخواست تأیید و هدیه قطعی شد." : "درخواست رد شد و موجودی رزروشده آزاد شد.");
+      await load();
+    } catch (e: unknown) {
+      setError(e instanceof ApiError ? e.message : "بررسی درخواست انجام نشد.");
+    } finally {
+      setReviewingId(null);
     }
   }
 
@@ -126,8 +120,8 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
     <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:p-6">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">تحویل هدیه به داروخانه</h2>
-          <p className="mt-1 text-sm text-slate-500">هدیه از موجودی تخصیص‌یافته به حساب کاربری شما کسر می‌شود؛ این عملیات ویزیت پزشک نیست.</p>
+          <h2 className="text-lg font-bold text-slate-900">درخواست هدیه به داروخانه</h2>
+          <p className="mt-1 text-sm text-slate-500">موجودی پس از ارسال درخواست رزرو می‌شود و فقط با تأیید ادمین، هدیه قطعی خواهد شد.</p>
         </div>
         <Button type="button" variant="secondary" size="md" onClick={onClose}>بازگشت به بازدیدها</Button>
       </header>
@@ -139,14 +133,7 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           <label className="flex min-w-0 flex-col gap-1.5 text-sm">
             <span className="font-semibold text-slate-700">داروخانه</span>
-            <SearchableCustomerSelect
-              value={customer?.id ?? ""}
-              selectedCustomer={customer}
-              searchCustomers={searchGiftPharmacies}
-              onChange={setCustomer}
-              placeholder="نام یا کد داروخانه را جستجو کنید"
-              emptyLabel="داروخانه‌ای پیدا نشد"
-            />
+            <SearchableCustomerSelect value={customer?.id ?? ""} selectedCustomer={customer} searchCustomers={searchGiftPharmacies} onChange={setCustomer} placeholder="نام یا کد داروخانه را جستجو کنید" emptyLabel="داروخانه‌ای پیدا نشد" />
           </label>
           <label className="flex min-w-0 flex-col gap-1.5 text-sm">
             <span className="font-semibold text-slate-700">محصول هدیه</span>
@@ -171,21 +158,56 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
           <textarea rows={2} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="مثلاً هدیه مناسبتی برای مدیر داروخانه" className="w-full resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm leading-6 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
         </label>
         <div className="flex justify-start gap-2 border-t border-slate-100 pt-4">
-          <Button type="submit" variant="primary" disabled={saving || loading || products.length === 0}>{saving ? "در حال ثبت..." : "ثبت تحویل هدیه"}</Button>
+          <Button type="submit" variant="primary" disabled={saving || loading || products.length === 0}>{saving ? "در حال ارسال..." : "ارسال درخواست هدیه"}</Button>
           <Button type="button" variant="secondary" onClick={onClose}>انصراف</Button>
         </div>
       </form>
 
+      {isAdmin ? (
+        <div className="space-y-3 border-t border-slate-100 pt-5">
+          <h3 className="font-bold text-slate-900">درخواست‌های در انتظار تأیید</h3>
+          <div className="overflow-x-auto rounded-xl border border-slate-200">
+            <table className="min-w-full text-right text-sm">
+              <thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3">پرسنل</th><th className="px-3 py-3">داروخانه</th><th className="px-3 py-3">محصول</th><th className="px-3 py-3">تعداد</th><th className="px-3 py-3">تاریخ تحویل</th><th className="px-3 py-3">عملیات</th></tr></thead>
+              <tbody className="divide-y divide-slate-100">
+                {loading ? <tr><td colSpan={6} className="p-6 text-center text-slate-500">در حال دریافت درخواست‌ها...</td></tr> : pendingRequests.length === 0 ? <tr><td colSpan={6} className="p-6 text-center text-slate-500">درخواست در انتظاری وجود ندارد.</td></tr> : pendingRequests.map((item) => (
+                  <tr key={item.id}>
+                    <td className="whitespace-nowrap px-3 py-3">{item.employee?.name ?? "—"}</td>
+                    <td className="px-3 py-3">{item.customer?.name ?? "—"}</td>
+                    <td className="px-3 py-3">{item.product?.title ?? "—"}</td>
+                    <td className="px-3 py-3">{numberFormatter.format(item.quantity)}</td>
+                    <td className="whitespace-nowrap px-3 py-3">{new Date(item.delivered_at).toLocaleString("fa-IR")}</td>
+                    <td className="px-3 py-3"><div className="flex gap-2">
+                      <Button variant="success" size="sm" type="button" disabled={reviewingId !== null} onClick={() => void review(item.id, "approve")}>{reviewingId === item.id ? "..." : "تأیید"}</Button>
+                      <Button variant="danger" size="sm" type="button" disabled={reviewingId !== null} onClick={() => void review(item.id, "reject")}>{reviewingId === item.id ? "..." : "رد درخواست"}</Button>
+                    </div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+
       <div className="space-y-3 border-t border-slate-100 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-bold text-slate-900">سوابق تحویل هدیه</h3>
+          <h3 className="font-bold text-slate-900">سوابق درخواست‌های هدیه</h3>
           <Button type="button" variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>بروزرسانی</Button>
         </div>
         <div className="overflow-x-auto rounded-xl border border-slate-200">
           <table className="min-w-full text-right text-sm">
-            <thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3">تاریخ</th><th className="px-3 py-3">داروخانه</th><th className="px-3 py-3">محصول</th><th className="px-3 py-3">تعداد</th><th className="px-3 py-3">توضیح</th></tr></thead>
+            <thead className="bg-slate-50 text-slate-600"><tr><th className="px-3 py-3">تاریخ</th><th className="px-3 py-3">داروخانه</th><th className="px-3 py-3">محصول</th><th className="px-3 py-3">تعداد</th><th className="px-3 py-3">وضعیت</th><th className="px-3 py-3">توضیح / بررسی</th></tr></thead>
             <tbody className="divide-y divide-slate-100">
-              {loading ? <tr><td colSpan={5} className="p-6 text-center text-slate-500">در حال دریافت سوابق...</td></tr> : history.length === 0 ? <tr><td colSpan={5} className="p-6 text-center text-slate-500">هنوز تحویل هدیه‌ای ثبت نشده است.</td></tr> : history.map((item) => <tr key={item.id}><td className="whitespace-nowrap px-3 py-3">{new Date(item.delivered_at).toLocaleDateString("fa-IR")}</td><td className="px-3 py-3 font-medium">{item.customer?.name ?? "—"}</td><td className="px-3 py-3">{item.product?.title ?? "—"}</td><td className="px-3 py-3">{numberFormatter.format(item.quantity)}</td><td className="max-w-xs px-3 py-3 text-slate-500">{item.description || "—"}</td></tr>)}
+              {loading ? <tr><td colSpan={6} className="p-6 text-center text-slate-500">در حال دریافت سوابق...</td></tr> : history.length === 0 ? <tr><td colSpan={6} className="p-6 text-center text-slate-500">هنوز درخواستی ثبت نشده است.</td></tr> : history.map((item) => (
+                <tr key={item.id}>
+                  <td className="whitespace-nowrap px-3 py-3">{new Date(item.created_at).toLocaleDateString("fa-IR")}</td>
+                  <td className="px-3 py-3 font-medium">{item.customer?.name ?? "—"}</td>
+                  <td className="px-3 py-3">{item.product?.title ?? "—"}</td>
+                  <td className="px-3 py-3">{numberFormatter.format(item.quantity)}</td>
+                  <td className="whitespace-nowrap px-3 py-3">{statusLabel(item.status)}</td>
+                  <td className="max-w-xs px-3 py-3 text-slate-500">{item.review_note || item.description || item.reviewer?.name || "—"}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
