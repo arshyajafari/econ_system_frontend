@@ -104,15 +104,8 @@ export type PharmacyGiftDelivery = {
 };
 
 export async function searchGiftPharmacies(query: string) {
-  const response = await apiClient.get<{ data: Array<{ id: string; code: string; customer_name: string; phone_number?: string | null; telephone_number?: string | null; national_code?: string | null }> }>("/customers", {
-    params: {
-      search: query.trim() || undefined,
-      type: "pharmacy",
-      status: "active",
-      sort: "customer_name",
-      per_page: 20,
-      page: 1,
-    },
+  const response = await apiClient.get<{ data: Array<{ id: string; code: string; customer_name: string; phone_number?: string | null; telephone_number?: string | null; national_code?: string | null }> }>("/pharmacy-gift-deliveries/pharmacies", {
+    params: { search: query.trim() || undefined },
   });
   return response.data.data;
 }
