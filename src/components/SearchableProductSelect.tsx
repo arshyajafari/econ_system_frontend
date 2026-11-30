@@ -51,17 +51,27 @@ export function SearchableProductSelect({
 
   const selectedProduct = products.find((product) => product.id === value);
 
+  const searchIndex = useMemo(
+    () =>
+      products.map((product) => ({
+        product,
+        title: normalizeSearchValue(product.title),
+        code: normalizeSearchValue(product.code ?? ""),
+      })),
+    [products],
+  );
+
   const filteredProducts = useMemo(() => {
     const normalizedQuery = normalizeSearchValue(query);
-    const availableProducts = products.filter((product) => !usedProductIds.includes(product.id));
-    if (!normalizedQuery) return availableProducts;
+    const usedIds = new Set(usedProductIds);
 
-    return availableProducts.filter((product) => {
-      const title = normalizeSearchValue(product.title);
-      const code = normalizeSearchValue(product.code ?? "");
-      return title.includes(normalizedQuery) || code.includes(normalizedQuery);
-    });
-  }, [products, query, usedProductIds]);
+    return searchIndex
+      .filter(({ product, title, code }) => {
+        if (usedIds.has(product.id)) return false;
+        return !normalizedQuery || title.includes(normalizedQuery) || code.includes(normalizedQuery);
+      })
+      .map(({ product }) => product);
+  }, [searchIndex, query, usedProductIds]);
 
   const visibleProducts = filteredProducts.slice(0, MAX_RESULTS);
   const hasMoreResults = filteredProducts.length > MAX_RESULTS;
