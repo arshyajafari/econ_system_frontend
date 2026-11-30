@@ -50,29 +50,36 @@ export function SearchableDoctorSelect({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
-    const timer = window.setTimeout(
-      async () => {
-        const requestId = ++requestRef.current;
-        setLoading(true);
-        try {
-          const result = await searchDoctors(query.trim());
-          if (requestId === requestRef.current) {
-            const merged =
-              selectedDoctor &&
-              !result.some((item) => item.id === selectedDoctor.id)
-                ? [selectedDoctor, ...result]
-                : result;
-            setOptions(merged);
-            setActiveIndex(0);
-          }
-        } finally {
-          if (requestId === requestRef.current) setLoading(false);
+    if (!isOpen) {
+      requestRef.current += 1;
+      setLoading(false);
+      return;
+    }
+
+    const requestId = ++requestRef.current;
+    setLoading(true);
+    const timer = window.setTimeout(async () => {
+      try {
+        const result = await searchDoctors(query.trim());
+        if (requestId === requestRef.current) {
+          const merged =
+            selectedDoctor && !result.some((item) => item.id === selectedDoctor.id)
+              ? [selectedDoctor, ...result]
+              : result;
+          setOptions(merged);
+          setActiveIndex(0);
         }
-      },
-      query.trim() ? 250 : 0,
-    );
-    return () => window.clearTimeout(timer);
+      } catch {
+        if (requestId === requestRef.current) setOptions([]);
+      } finally {
+        if (requestId === requestRef.current) setLoading(false);
+      }
+    }, query.trim() ? 160 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (requestRef.current === requestId) requestRef.current += 1;
+    };
   }, [isOpen, query, searchDoctors, selectedDoctor]);
 
   function selectDoctor(doctor: SearchableDoctor) {
