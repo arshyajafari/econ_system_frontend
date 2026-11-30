@@ -147,3 +147,8 @@ export async function reviewPharmacyGiftDelivery(id: string, decision: "approve"
   const response = await apiClient.post<PharmacyGiftDelivery>(`/pharmacy-gift-deliveries/${id}/${decision}`);
   return response.data;
 }
+
+export async function getPharmacyGiftInventory(): Promise<VisitSampleProduct[]> {
+  const response = await apiClient.get<{ data: VisitSampleProduct[] }>("/pharmacy-gift-deliveries/inventory");
+  return response.data.data;
+}
