@@ -101,6 +101,10 @@ export type PharmacyGiftDelivery = {
   delivered_at: string;
   description: string | null;
   created_at: string;
+  status: "pending" | "approved" | "rejected";
+  reviewer?: { id: number; name: string } | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
 };
 
 export async function searchGiftPharmacies(query: string) {
@@ -129,5 +133,17 @@ export async function createPharmacyGiftDelivery(data: {
     ...data,
     description: data.description.trim() || undefined,
   });
+  return response.data;
+}
+
+export async function getPendingPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[]> {
+  const response = await apiClient.get<{ data: PharmacyGiftDelivery[] }>("/pharmacy-gift-deliveries/pending", {
+    params: { per_page: 100, page: 1 },
+  });
+  return response.data.data;
+}
+
+export async function reviewPharmacyGiftDelivery(id: string, decision: "approve" | "reject"): Promise<PharmacyGiftDelivery> {
+  const response = await apiClient.post<PharmacyGiftDelivery>(`/pharmacy-gift-deliveries/${id}/${decision}`);
   return response.data;
 }
