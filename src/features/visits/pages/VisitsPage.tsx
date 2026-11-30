@@ -252,7 +252,7 @@ export function VisitsPage() {
                         >
                             بروزرسانی
                         </Button>
-                        {(isScientificVisitor || isAdmin) && (
+                        {user?.employee && (
                             <Button variant="secondary" size="md"
                                 type="button"
                                 onClick={() => {
