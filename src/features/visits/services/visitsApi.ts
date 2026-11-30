@@ -91,3 +91,50 @@ export async function getVisitSampleProducts(isScientificVisitor = false, employ
     available_quantity,
   }));
 }
+
+export type PharmacyGiftDelivery = {
+  id: string;
+  employee: { id: string; name: string } | null;
+  customer: { id: string; name: string } | null;
+  product: { id: string; code: string; title: string } | null;
+  quantity: number;
+  delivered_at: string;
+  description: string | null;
+  created_at: string;
+};
+
+export async function searchGiftPharmacies(query: string) {
+  const response = await apiClient.get<{ data: Array<{ id: string; code: string; customer_name: string; phone_number?: string | null; telephone_number?: string | null; national_code?: string | null }> }>("/customers", {
+    params: {
+      search: query.trim() || undefined,
+      type: "pharmacy",
+      status: "active",
+      sort: "customer_name",
+      per_page: 20,
+      page: 1,
+    },
+  });
+  return response.data.data;
+}
+
+export async function getPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[]> {
+  const response = await apiClient.get<{ data: PharmacyGiftDelivery[] }>("/pharmacy-gift-deliveries", {
+    params: { per_page: 50, page: 1 },
+  });
+  return response.data.data;
+}
+
+export async function createPharmacyGiftDelivery(data: {
+  customer_id: string;
+  product_id: string;
+  quantity: number;
+  delivered_at: string;
+  description: string;
+  client_operation_id: string;
+}): Promise<PharmacyGiftDelivery> {
+  const response = await apiClient.post<PharmacyGiftDelivery>("/pharmacy-gift-deliveries", {
+    ...data,
+    description: data.description.trim() || undefined,
+  });
+  return response.data;
+}
