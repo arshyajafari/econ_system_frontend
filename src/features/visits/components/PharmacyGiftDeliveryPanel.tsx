@@ -15,7 +15,7 @@ import {
   type PharmacyGiftDelivery,
 } from "../services/visitsApi";
 
-type Props = { employeeId?: string; isAdmin?: boolean; onClose: () => void };
+type Props = { isAdmin?: boolean; onClose: () => void };
 
 const today = () => {
   const date = new Date();
@@ -25,7 +25,7 @@ const numberFormatter = new Intl.NumberFormat("fa-IR");
 const statusLabel = (status: PharmacyGiftDelivery["status"]) =>
   status === "approved" ? "تأیید شده" : status === "rejected" ? "رد شده" : "در انتظار تأیید";
 
-export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose }: Props) {
+export function PharmacyGiftDeliveryPanel({ isAdmin = false, onClose }: Props) {
   const [customer, setCustomer] = useState<SearchableCustomer | null>(null);
   const [productId, setProductId] = useState("");
   const [quantity, setQuantity] = useState("1");
@@ -59,7 +59,7 @@ export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose
     } finally {
       setLoading(false);
     }
-  }, [employeeId, isAdmin]);
+  }, [isAdmin]);
 
   useEffect(() => {
     let active = true;
@@ -81,7 +81,7 @@ export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose
         if (active) setLoading(false);
       });
     return () => { active = false; };
-  }, [employeeId, isAdmin]);
+  }, [isAdmin]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
