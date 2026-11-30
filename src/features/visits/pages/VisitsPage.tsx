@@ -290,7 +290,6 @@ export function VisitsPage() {
 
                 {giftPanelOpen ? (
                     <PharmacyGiftDeliveryPanel
-                        employeeId={isAdmin ? user?.employee.id : undefined}
                         isAdmin={isAdmin}
                         onClose={() => setGiftPanelOpen(false)}
                     />
