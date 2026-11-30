@@ -52,7 +52,6 @@ export function SearchableDoctorSelect({
   useEffect(() => {
     if (!isOpen) {
       requestRef.current += 1;
-      setLoading(false);
       return;
     }
 
