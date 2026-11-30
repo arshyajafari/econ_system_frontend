@@ -44,7 +44,6 @@ export function SearchableOrderSelect({
     }
 
     const requestId = ++requestRef.current;
-    setLoading(true);
     const timer = window.setTimeout(async () => {
       try {
         const result = await searchOrders(query.trim());
@@ -117,10 +116,11 @@ export function SearchableOrderSelect({
           aria-expanded={isOpen}
           aria-autocomplete="list"
           aria-controls={listboxId}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => { setIsOpen(true); setLoading(true); }}
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(0);
+            setLoading(true);
             setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}
