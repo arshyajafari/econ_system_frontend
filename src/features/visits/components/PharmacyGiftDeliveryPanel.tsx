@@ -64,7 +64,7 @@ export function PharmacyGiftDeliveryPanel({ isAdmin = false, onClose }: Props) {
   useEffect(() => {
     let active = true;
     Promise.all([
-      getVisitSampleProducts(true, employeeId),
+      getPharmacyGiftInventory(),
       getPharmacyGiftDeliveries(),
       isAdmin ? getPendingPharmacyGiftDeliveries() : Promise.resolve([]),
     ])
