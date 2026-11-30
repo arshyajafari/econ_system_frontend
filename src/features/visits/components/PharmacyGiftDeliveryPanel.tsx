@@ -11,6 +11,7 @@ import {
   getPharmacyGiftDeliveries,
   getPendingPharmacyGiftDeliveries,
   getPharmacyGiftInventory,
+  exportPharmacyGiftDeliveries,
   reviewPharmacyGiftDelivery,
   searchGiftPharmacies,
   searchGiftDoctors,
@@ -301,7 +302,10 @@ export function PharmacyGiftDeliveryPanel({ isAdmin = false, onClose }: Props) {
 
       <div className="space-y-3 border-t border-slate-100 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h3 className="font-bold text-slate-900">سوابق درخواست‌های هدیه</h3>
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-slate-900">سوابق درخواست‌های هدیه</h3>
+            {isAdmin ? <Button type="button" variant="secondary" size="sm" onClick={() => void exportPharmacyGiftDeliveries()}>خروجی Excel</Button> : null}
+          </div>
           <Button type="button" variant="secondary" size="sm" onClick={() => void load()} disabled={loading}>بروزرسانی</Button>
         </div>
         <div className="overflow-x-auto rounded-xl border border-slate-200">
