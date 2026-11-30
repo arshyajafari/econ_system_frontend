@@ -166,6 +166,19 @@ export async function reviewPharmacyGiftDelivery(id: string, decision: "approve"
   return response.data;
 }
 
+
+export async function exportPharmacyGiftDeliveries(): Promise<void> {
+  const response = await apiClient.get("/pharmacy-gift-deliveries/export", { responseType: "blob" });
+  const url = URL.createObjectURL(response.data as Blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pharmacy-gift-deliveries.xlsx";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
 export async function getPharmacyGiftInventory(): Promise<VisitSampleProduct[]> {
   const response = await apiClient.get<{ data: VisitSampleProduct[] }>("/pharmacy-gift-deliveries/inventory");
   return response.data.data;
