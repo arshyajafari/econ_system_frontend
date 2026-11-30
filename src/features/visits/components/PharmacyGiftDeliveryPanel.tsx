@@ -53,7 +53,27 @@ export function PharmacyGiftDeliveryPanel({ employeeId, onClose }: Props) {
     }
   }, [employeeId]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getVisitSampleProducts(true, employeeId),
+      getPharmacyGiftDeliveries(),
+    ])
+      .then(([availableProducts, deliveries]) => {
+        if (!active) return;
+        setProducts(availableProducts);
+        setHistory(deliveries);
+      })
+      .catch((e: unknown) => {
+        if (active) {
+          setError(e instanceof ApiError ? e.message : "دریافت موجودی یا سوابق هدایا ناموفق بود.");
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [employeeId]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
