@@ -38,21 +38,32 @@ export function SearchableOrderSelect({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen) {
+      requestRef.current += 1;
+      setLoading(false);
+      return;
+    }
+
+    const requestId = ++requestRef.current;
+    setLoading(true);
     const timer = window.setTimeout(async () => {
-      const requestId = ++requestRef.current;
-      setLoading(true);
       try {
         const result = await searchOrders(query.trim());
         if (requestId === requestRef.current) {
           setOptions(selectedOrder && !result.some((item) => item.id === selectedOrder.id) ? [selectedOrder, ...result] : result);
           setActiveIndex(0);
         }
+      } catch {
+        if (requestId === requestRef.current) setOptions([]);
       } finally {
         if (requestId === requestRef.current) setLoading(false);
       }
-    }, query.trim() ? 250 : 0);
-    return () => window.clearTimeout(timer);
+    }, query.trim() ? 160 : 0);
+
+    return () => {
+      window.clearTimeout(timer);
+      if (requestRef.current === requestId) requestRef.current += 1;
+    };
   }, [isOpen, query, searchOrders, selectedOrder]);
 
   function choose(order: Order) {
