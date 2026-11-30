@@ -56,7 +56,6 @@ export function SearchableCustomerSelect({
     }
 
     const requestId = ++requestRef.current;
-    setLoading(true);
     const timer = window.setTimeout(async () => {
       try {
         const result = await searchCustomers(query.trim());
@@ -135,10 +134,11 @@ export function SearchableCustomerSelect({
           aria-expanded={isOpen}
           aria-autocomplete="list"
           aria-controls={listboxId}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => { setIsOpen(true); setLoading(true); }}
           onChange={(event) => {
             setQuery(event.target.value);
             setActiveIndex(0);
+            setLoading(true);
             setIsOpen(true);
           }}
           onKeyDown={handleKeyDown}

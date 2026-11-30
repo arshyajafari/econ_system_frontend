@@ -91,3 +91,64 @@ export async function getVisitSampleProducts(isScientificVisitor = false, employ
     available_quantity,
   }));
 }
+
+export type PharmacyGiftDelivery = {
+  id: string;
+  employee: { id: string; name: string } | null;
+  customer: { id: string; name: string } | null;
+  product: { id: string; code: string; title: string } | null;
+  quantity: number;
+  delivered_at: string;
+  description: string | null;
+  created_at: string;
+  status: "pending" | "approved" | "rejected";
+  reviewer?: { id: number; name: string } | null;
+  reviewed_at?: string | null;
+  review_note?: string | null;
+};
+
+export async function searchGiftPharmacies(query: string) {
+  const response = await apiClient.get<{ data: Array<{ id: string; code: string; customer_name: string; phone_number?: string | null; telephone_number?: string | null; national_code?: string | null }> }>("/pharmacy-gift-deliveries/pharmacies", {
+    params: { search: query.trim() || undefined },
+  });
+  return response.data.data;
+}
+
+export async function getPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[]> {
+  const response = await apiClient.get<{ data: PharmacyGiftDelivery[] }>("/pharmacy-gift-deliveries", {
+    params: { per_page: 50, page: 1 },
+  });
+  return response.data.data;
+}
+
+export async function createPharmacyGiftDelivery(data: {
+  customer_id: string;
+  product_id: string;
+  quantity: number;
+  delivered_at: string;
+  description: string;
+  client_operation_id: string;
+}): Promise<PharmacyGiftDelivery> {
+  const response = await apiClient.post<PharmacyGiftDelivery>("/pharmacy-gift-deliveries", {
+    ...data,
+    description: data.description.trim() || undefined,
+  });
+  return response.data;
+}
+
+export async function getPendingPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[]> {
+  const response = await apiClient.get<{ data: PharmacyGiftDelivery[] }>("/pharmacy-gift-deliveries/pending", {
+    params: { per_page: 100, page: 1 },
+  });
+  return response.data.data;
+}
+
+export async function reviewPharmacyGiftDelivery(id: string, decision: "approve" | "reject"): Promise<PharmacyGiftDelivery> {
+  const response = await apiClient.post<PharmacyGiftDelivery>(`/pharmacy-gift-deliveries/${id}/${decision}`);
+  return response.data;
+}
+
+export async function getPharmacyGiftInventory(): Promise<VisitSampleProduct[]> {
+  const response = await apiClient.get<{ data: VisitSampleProduct[] }>("/pharmacy-gift-deliveries/inventory");
+  return response.data.data;
+}

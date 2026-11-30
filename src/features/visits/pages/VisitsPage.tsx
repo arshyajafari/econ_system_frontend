@@ -12,6 +12,7 @@ import { useAuth } from '../../auth';
 import { ConfirmModal } from '../../../components/ConfirmModal';
 import { formatJalaliDateTime } from '../../../utils/date';
 import { UnifiedVisitForm } from '../components/UnifiedVisitForm';
+import { PharmacyGiftDeliveryPanel } from '../components/PharmacyGiftDeliveryPanel';
 import { UnifiedVisitEditForm } from '../components/UnifiedVisitEditForm';
 import { VisitDetailsModal } from '../components/VisitDetailsModal';
 import {
@@ -46,6 +47,7 @@ export function VisitsPage() {
         [error, setError] = useState<string | null>(null),
         [formError, setFormError] = useState<string | null>(null),
         [formOpen, setFormOpen] = useState(false),
+        [giftPanelOpen, setGiftPanelOpen] = useState(false),
         [editing, setEditing] = useState<Visit | null>(null),
         [editingSamples, setEditingSamples] = useState<VisitSample[] | null>(null),
         [viewing, setViewing] = useState<Visit | null>(null),
@@ -250,9 +252,24 @@ export function VisitsPage() {
                         >
                             بروزرسانی
                         </Button>
+                        {user?.employee && (
+                            <Button variant="secondary" size="md"
+                                type="button"
+                                onClick={() => {
+                                    setFormOpen(false);
+                                    setEditing(null);
+                                    setEditingSamples(null);
+                                    setGiftPanelOpen(true);
+                                }}
+                                className="rounded-lg border px-4 py-2"
+                            >
+                                ثبت هدیه به داروخانه
+                            </Button>
+                        )}
                         <Button variant="primary" size="md"
                             type="button"
                             onClick={() => {
+                                setGiftPanelOpen(false);
                                 setEditing(null);
                                 setEditingSamples(null);
                                 setFormError(null);
@@ -270,6 +287,13 @@ export function VisitsPage() {
                         {error}
                     </div>
                 )}
+
+                {giftPanelOpen ? (
+                    <PharmacyGiftDeliveryPanel
+                        isAdmin={isAdmin}
+                        onClose={() => setGiftPanelOpen(false)}
+                    />
+                ) : null}
 
                 {formOpen && editing && editingSamples ? (
                     <UnifiedVisitEditForm
