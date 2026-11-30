@@ -9,7 +9,7 @@ import {
   createPharmacyGiftDelivery,
   getPharmacyGiftDeliveries,
   getPendingPharmacyGiftDeliveries,
-  getVisitSampleProducts,
+  getPharmacyGiftInventory,
   reviewPharmacyGiftDelivery,
   searchGiftPharmacies,
   type PharmacyGiftDelivery,
@@ -47,7 +47,7 @@ export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose
     setError(null);
     try {
       const [availableProducts, deliveries, pending] = await Promise.all([
-        getVisitSampleProducts(true, employeeId),
+        getPharmacyGiftInventory(),
         getPharmacyGiftDeliveries(),
         isAdmin ? getPendingPharmacyGiftDeliveries() : Promise.resolve([]),
       ]);
