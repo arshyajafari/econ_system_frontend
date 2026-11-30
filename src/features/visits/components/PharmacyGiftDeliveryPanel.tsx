@@ -61,7 +61,27 @@ export function PharmacyGiftDeliveryPanel({ employeeId, isAdmin = false, onClose
     }
   }, [employeeId, isAdmin]);
 
-  useEffect(() => { void load(); }, [load]);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      getVisitSampleProducts(true, employeeId),
+      getPharmacyGiftDeliveries(),
+      isAdmin ? getPendingPharmacyGiftDeliveries() : Promise.resolve([]),
+    ])
+      .then(([availableProducts, deliveries, pending]) => {
+        if (!active) return;
+        setProducts(availableProducts);
+        setHistory(deliveries);
+        setPendingRequests(pending);
+      })
+      .catch((e: unknown) => {
+        if (active) setError(e instanceof ApiError ? e.message : "دریافت موجودی یا سوابق هدایا ناموفق بود.");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, [employeeId, isAdmin]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
