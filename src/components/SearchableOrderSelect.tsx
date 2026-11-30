@@ -40,7 +40,6 @@ export function SearchableOrderSelect({
   useEffect(() => {
     if (!isOpen) {
       requestRef.current += 1;
-      setLoading(false);
       return;
     }
 
