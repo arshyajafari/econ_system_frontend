@@ -203,7 +203,7 @@ export function PharmacyGiftDeliveryPanel({ isAdmin = false, onClose }: Props) {
       {notice ? <div role="status" className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-700">{notice}</div> : null}
 
       <form onSubmit={submit} className="space-y-4" dir="rtl">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <label className="flex min-w-0 flex-col gap-1.5 text-sm">
             <span className="font-semibold text-slate-700">نوع مرکز</span>
             <select value={centerType} onChange={(event) => changeCenterType(event.target.value as CenterType)} className="h-[42px] rounded-lg border border-slate-300 bg-white px-3 text-sm outline-none focus:border-blue-400">
@@ -263,7 +263,7 @@ export function PharmacyGiftDeliveryPanel({ isAdmin = false, onClose }: Props) {
         {centerType === "doctor" && centerSource === "system" && doctor?.clinic_name ? (
           <p className="text-xs text-slate-500">مطب ثبت‌شده برای پزشک: {doctor.clinic_name}</p>
         ) : null}
-        <label className="flex flex-col gap-1.5 text-sm">
+        <label className="w-full flex flex-col gap-1.5 text-sm">
           <span className="font-semibold text-slate-700">توضیح کوتاه <span className="font-normal text-slate-400">(اختیاری)</span></span>
           <textarea rows={2} maxLength={2000} value={description} onChange={(event) => setDescription(event.target.value)} placeholder="توضیح تکمیلی در صورت نیاز" className="w-full resize-y rounded-xl border border-slate-200 px-3 py-2.5 text-sm leading-6 outline-none focus:border-blue-400 focus:ring-2 focus:ring-blue-100" />
         </label>
