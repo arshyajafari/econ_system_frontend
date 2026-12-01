@@ -96,8 +96,16 @@ export type PharmacyGiftDelivery = {
   id: string;
   employee: { id: string; name: string } | null;
   customer: { id: string; name: string } | null;
+  doctor?: { id: string; name: string; clinic_name: string | null } | null;
+  center_type?: "pharmacy" | "doctor";
+  center_source?: "system" | "manual";
+  center_name?: string | null;
+  manual_center_name?: string | null;
+  recipient_name?: string | null;
+  recipient_role?: "doctor" | "secretary" | "pharmacy_manager" | "pharmacy_staff" | "other" | null;
   product: { id: string; code: string; title: string } | null;
   quantity: number;
+  delivered_on?: string | null;
   delivered_at: string;
   description: string | null;
   created_at: string;
@@ -114,6 +122,10 @@ export async function searchGiftPharmacies(query: string) {
   return response.data.data;
 }
 
+export async function searchGiftDoctors(query: string) {
+  return getVisitDoctors(query);
+}
+
 export async function getPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[]> {
   const response = await apiClient.get<{ data: PharmacyGiftDelivery[] }>("/pharmacy-gift-deliveries", {
     params: { per_page: 50, page: 1 },
@@ -122,10 +134,16 @@ export async function getPharmacyGiftDeliveries(): Promise<PharmacyGiftDelivery[
 }
 
 export async function createPharmacyGiftDelivery(data: {
-  customer_id: string;
+  center_type: "pharmacy" | "doctor";
+  center_source: "system" | "manual";
+  customer_id?: string;
+  doctor_id?: string;
+  manual_center_name?: string;
+  recipient_name: string;
+  recipient_role: "doctor" | "secretary" | "pharmacy_manager" | "pharmacy_staff" | "other";
   product_id: string;
   quantity: number;
-  delivered_at: string;
+  delivered_on: string;
   description: string;
   client_operation_id: string;
 }): Promise<PharmacyGiftDelivery> {
@@ -146,6 +164,19 @@ export async function getPendingPharmacyGiftDeliveries(): Promise<PharmacyGiftDe
 export async function reviewPharmacyGiftDelivery(id: string, decision: "approve" | "reject"): Promise<PharmacyGiftDelivery> {
   const response = await apiClient.post<PharmacyGiftDelivery>(`/pharmacy-gift-deliveries/${id}/${decision}`);
   return response.data;
+}
+
+
+export async function exportPharmacyGiftDeliveries(): Promise<void> {
+  const response = await apiClient.get("/pharmacy-gift-deliveries/export", { responseType: "blob" });
+  const url = URL.createObjectURL(response.data as Blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pharmacy-gift-deliveries.xlsx";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
 }
 
 export async function getPharmacyGiftInventory(): Promise<VisitSampleProduct[]> {
