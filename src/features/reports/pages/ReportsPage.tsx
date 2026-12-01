@@ -3,7 +3,7 @@ import { Button } from "../../../design-system/components/Button";
 import { ApiError } from "../../../api/client";
 import { JalaliDateInput } from "../../../components/JalaliDateInput";
 import { formatJalaliDate } from "../../../utils/date";
-import { getReport } from "../services/reportApi";
+import { exportReportSummary, getReport } from "../services/reportApi";
 import type { ReportData } from "../types/report";
 
 const money = (value: number) =>
@@ -41,6 +41,7 @@ export function ReportsPage() {
   const [to, setTo] = useState(today);
   const [report, setReport] = useState<ReportData | null>(null);
   const [loading, setLoading] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function loadReport(start: string, end: string) {
@@ -52,6 +53,20 @@ export function ReportsPage() {
       setError(e instanceof ApiError ? e.message : "خطا در دریافت گزارش.");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleExport() {
+    if (!report || report.period.from !== from || report.period.to !== to || exporting) return;
+
+    setExporting(true);
+    setError(null);
+    try {
+      await exportReportSummary(from, to);
+    } catch (e: unknown) {
+      setError(e instanceof ApiError ? e.message : "دریافت فایل Excel ناموفق بود.");
+    } finally {
+      setExporting(false);
     }
   }
 
@@ -115,6 +130,14 @@ export function ReportsPage() {
             className="ui-filter-clear disabled:cursor-not-allowed disabled:opacity-50"
           >
             پاک کردن فیلترها
+          </Button>
+          <Button
+            variant="secondary"
+            type="button"
+            disabled={loading || exporting || !report || report.period.from !== from || report.period.to !== to}
+            onClick={() => void handleExport()}
+          >
+            {exporting ? "در حال آماده‌سازی..." : "خروجی Excel"}
           </Button>
         </div>
       </form>

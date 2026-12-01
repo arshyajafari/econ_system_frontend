@@ -35,3 +35,19 @@ export async function getReport(from: string, to: string): Promise<ReportData> {
 
   return unwrapReport(response.data);
 }
+
+export async function exportReportSummary(from: string, to: string): Promise<void> {
+  const response = await apiClient.get<Blob>("/reports/summary/export", {
+    params: { from, to },
+    responseType: "blob",
+  });
+
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `report-summary-${from}-to-${to}.xlsx`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
