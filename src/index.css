@@ -2,33 +2,34 @@
 @import "tailwindcss";
 
 :root {
-  font-family: Vazirmatn, "Segoe UI", Tahoma, Arial, sans-serif;
-  line-height: 1.6;
-  font-weight: 400;
-  color: #0f172a;
-  background: #f4f7fb;
+  font-family: var(--ds-font-family);
+  line-height: var(--ds-line-height-relaxed);
+  font-weight: var(--ds-font-weight-regular);
+  color: var(--ds-color-text);
+  background: var(--ds-color-page);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --ui-primary: #2563eb;
-  --ui-primary-hover: #1d4ed8;
-  --ui-primary-soft: #eff6ff;
-  --ui-text: #0f172a;
-  --ui-text-soft: #475569;
-  --ui-muted: #64748b;
-  --ui-border: #e2e8f0;
-  --ui-border-hover: #cbd5e1;
-  --ui-surface: #fff;
-  --ui-surface-muted: #f8fafc;
-  --ui-danger: #dc2626;
-  --ui-danger-soft: #fef2f2;
-  --ui-radius: 10px;
-  --ui-card-radius: 16px;
-  --ui-control-height: 42px;
-  --ui-control-height-sm: 36px;
-  --ui-page-max: 1600px;
-  --ui-page-x: clamp(16px, 2.4vw, 32px);
-  --ui-shadow-sm:
-    0 1px 2px rgb(15 23 42 / 0.035), 0 8px 24px rgb(15 23 42 / 0.035);
+
+  /* Compatibility aliases: legacy feature styles resolve to the shared tokens. */
+  --ui-primary: var(--ds-color-primary);
+  --ui-primary-hover: var(--ds-color-primary-hover);
+  --ui-primary-soft: var(--ds-color-primary-soft);
+  --ui-text: var(--ds-color-text);
+  --ui-text-soft: var(--ds-color-text-secondary);
+  --ui-muted: var(--ds-color-text-muted);
+  --ui-border: var(--ds-color-border);
+  --ui-border-hover: var(--ds-color-border-strong);
+  --ui-surface: var(--ds-color-surface);
+  --ui-surface-muted: var(--ds-color-surface-subtle);
+  --ui-danger: var(--ds-color-danger-strong);
+  --ui-danger-soft: var(--ds-color-danger-soft);
+  --ui-radius: var(--ds-radius-control);
+  --ui-card-radius: var(--ds-radius-card);
+  --ui-control-height: var(--ds-control-height);
+  --ui-control-height-sm: var(--ds-control-height-compact);
+  --ui-page-max: var(--ds-page-max-width);
+  --ui-page-x: var(--ds-page-inline-padding);
+  --ui-shadow-sm: var(--ds-shadow-card);
 }
 
 * {
@@ -42,7 +43,7 @@ body,
 }
 html,
 body {
-  background: #f4f7fb;
+  background: var(--ds-color-page);
 }
 html {
   direction: rtl;
@@ -114,28 +115,28 @@ button:disabled {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--ds-color-border-strong);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--ds-color-text-muted);
 }
 
-main section[class*="space-y-"] {
+.app-main > section {
   width: 100%;
   max-width: var(--ui-page-max);
   margin-inline: auto;
   padding: 24px var(--ui-page-x) 36px;
 }
 
-main section[class*="space-y-"] > header:first-child,
-main section[class*="space-y-"] > div:first-child {
+.app-main > section > header:first-child,
+.app-main > section > div:first-child {
   min-height: 58px;
   align-items: center;
   gap: 12px;
 }
 
-main section[class*="space-y-"] h1 {
+.app-main > section h1 {
   margin: 0;
   color: var(--ui-text);
   font-size: 1.5rem;
@@ -143,18 +144,18 @@ main section[class*="space-y-"] h1 {
   font-weight: 800;
   letter-spacing: -0.02em;
 }
-main section[class*="space-y-"] h2 {
+.app-main > section h2 {
   color: var(--ui-text);
   font-weight: 700;
 }
-main section[class*="space-y-"] p {
+.app-main > section p {
   color: var(--ui-muted);
 }
-main h1 + p {
+.app-main h1 + p {
   display: block;
 }
 
-main section[class*="space-y-"] button,
+.app-main > section button,
 [role="dialog"] button {
   min-height: var(--ui-control-height);
   border-radius: var(--ui-radius) !important;
@@ -163,13 +164,13 @@ main section[class*="space-y-"] button,
   font-weight: 600;
   line-height: 1.4;
   transition:
-    background-color 150ms ease,
-    border-color 150ms ease,
-    color 150ms ease,
-    box-shadow 150ms ease,
-    transform 150ms ease;
+    background-color var(--ds-motion-normal) var(--ds-motion-ease),
+    border-color var(--ds-motion-normal) var(--ds-motion-ease),
+    color var(--ds-motion-normal) var(--ds-motion-ease),
+    box-shadow var(--ds-motion-normal) var(--ds-motion-ease),
+    transform var(--ds-motion-normal) var(--ds-motion-ease);
 }
-main section[class*="space-y-"] button:not(:disabled):active,
+.app-main > section button:not(:disabled):active,
 [role="dialog"] button:not(:disabled):active {
   transform: translateY(1px);
 }
@@ -177,24 +178,23 @@ main section[class*="space-y-"] button:not(:disabled):active,
 /* Default outlined actions.
    Only a bare `border` utility gets the system default. Explicit Tailwind
    border-color utilities (for example border-yellow-200) remain authoritative. */
-main section[class*="space-y-"] button[class~="border"]:not([class*="border-"]),
+.app-main > section button[class~="border"]:not([class*="border-"]),
 [role="dialog"] button[class~="border"]:not([class*="border-"]) {
   border-color: var(--ui-border-hover);
   background: var(--ui-surface);
   color: var(--ui-text-soft);
 }
-main
-  section[class*="space-y-"]
+.app-main > section
   button[class~="border"]:not([class*="border-"]):hover,
 [role="dialog"] button[class~="border"]:not([class*="border-"]):hover {
-  border-color: #94a3b8;
+  border-color: var(--ds-color-text-muted);
   background: var(--ui-surface-muted);
   color: var(--ui-text);
 }
 
 /* Primary actions. */
-main section[class*="space-y-"] button.bg-gray-900,
-main section[class*="space-y-"] button[class*="bg-blue-"],
+.app-main > section button.bg-gray-900,
+.app-main > section button[class*="bg-blue-"],
 [role="dialog"] button.bg-gray-900,
 [role="dialog"] button[class*="bg-blue-"] {
   background: var(--ui-primary) !important;
@@ -202,8 +202,8 @@ main section[class*="space-y-"] button[class*="bg-blue-"],
   color: #fff !important;
   box-shadow: 0 5px 14px rgb(37 99 235 / 0.14);
 }
-main section[class*="space-y-"] button.bg-gray-900:hover,
-main section[class*="space-y-"] button[class*="bg-blue-"]:hover,
+.app-main > section button.bg-gray-900:hover,
+.app-main > section button[class*="bg-blue-"]:hover,
 [role="dialog"] button.bg-gray-900:hover,
 [role="dialog"] button[class*="bg-blue-"]:hover {
   background: var(--ui-primary-hover) !important;
@@ -211,23 +211,23 @@ main section[class*="space-y-"] button[class*="bg-blue-"]:hover,
 }
 
 /* Danger actions. */
-main section[class*="space-y-"] button[class*="border-red-"],
-main section[class*="space-y-"] button[class*="border-rose-"],
+.app-main > section button[class*="border-red-"],
+.app-main > section button[class*="border-rose-"],
 [role="dialog"] button[class*="border-red-"],
 [role="dialog"] button[class*="border-rose-"] {
-  border-color: #fecaca !important;
+  border-color: var(--ds-color-danger-border) !important;
   background: #fff !important;
   color: var(--ui-danger) !important;
 }
-main section[class*="space-y-"] button[class*="border-red-"]:hover,
-main section[class*="space-y-"] button[class*="border-rose-"]:hover,
+.app-main > section button[class*="border-red-"]:hover,
+.app-main > section button[class*="border-rose-"]:hover,
 [role="dialog"] button[class*="border-red-"]:hover,
 [role="dialog"] button[class*="border-rose-"]:hover {
-  border-color: #fca5a5 !important;
+  border-color: var(--ds-color-danger-border) !important;
   background: var(--ui-danger-soft) !important;
-  color: #b91c1c !important;
+  color: var(--ds-color-danger) !important;
 }
-main section[class*="space-y-"] button:disabled,
+.app-main > section button:disabled,
 [role="dialog"] button:disabled {
   opacity: 0.55;
   box-shadow: none;
@@ -246,62 +246,62 @@ main section[class*="space-y-"] button:disabled,
   box-shadow: none !important;
 }
 .ui-btn-view {
-  border: 1px solid #93c5fd !important;
+  border: 1px solid var(--ds-color-info-border) !important;
   background: #fff !important;
-  color: #2563eb !important;
+  color: var(--ds-color-primary) !important;
 }
 .ui-btn-view:hover:not(:disabled) {
-  border-color: #60a5fa !important;
-  background: #eff6ff !important;
-  color: #1d4ed8 !important;
+  border-color: var(--ds-color-info-border-strong) !important;
+  background: var(--ds-color-info-soft) !important;
+  color: var(--ds-color-info) !important;
 }
 .ui-btn-edit {
-  border: 1px solid #facc15 !important;
+  border: 1px solid var(--ds-color-warning-border) !important;
   background: #fff !important;
-  color: #ca8a04 !important;
+  color: var(--ds-color-warning-contrast) !important;
 }
 .ui-btn-edit:hover:not(:disabled) {
-  border-color: #eab308 !important;
-  background: #fefce8 !important;
-  color: #a16207 !important;
+  border-color: var(--ds-color-warning-border-strong) !important;
+  background: var(--ds-color-warning-soft) !important;
+  color: var(--ds-color-warning-hover) !important;
 }
 .ui-btn-delete {
-  border: 1px solid #fca5a5 !important;
+  border: 1px solid var(--ds-color-danger-border) !important;
   background: #fff !important;
-  color: #dc2626 !important;
+  color: var(--ds-color-danger-strong) !important;
 }
 .ui-btn-delete:hover:not(:disabled) {
-  border-color: #f87171 !important;
-  background: #fef2f2 !important;
-  color: #b91c1c !important;
+  border-color: var(--ds-color-danger-border-strong) !important;
+  background: var(--ds-color-danger-soft) !important;
+  color: var(--ds-color-danger) !important;
 }
 .ui-btn-success {
-  border: 1px solid #86efac !important;
+  border: 1px solid var(--ds-color-success-border) !important;
   background: #fff !important;
-  color: #16a34a !important;
+  color: var(--ds-color-success-strong) !important;
 }
 .ui-btn-success:hover:not(:disabled) {
-  border-color: #4ade80 !important;
-  background: #f0fdf4 !important;
-  color: #15803d !important;
+  border-color: var(--ds-color-success-border-strong) !important;
+  background: var(--ds-color-success-soft) !important;
+  color: var(--ds-color-success-hover) !important;
 }
 .ui-btn-warning {
-  border: 1px solid #fcd34d !important;
+  border: 1px solid var(--ds-color-warning-border) !important;
   background: #fff !important;
-  color: #d97706 !important;
+  color: var(--ds-color-warning-strong) !important;
 }
 .ui-btn-warning:hover:not(:disabled) {
-  border-color: #f59e0b !important;
-  background: #fffbeb !important;
-  color: #b45309 !important;
+  border-color: var(--ds-color-warning-border-strong) !important;
+  background: var(--ds-color-warning-soft) !important;
+  color: var(--ds-color-warning-hover) !important;
 }
 .ui-btn-disable {
   border: none !important;
-  background: #e70404 !important;
+  background: var(--ds-color-danger) !important;
   color: #fff !important;
 }
 .ui-btn-disable:hover:not(:disabled) {
-  background: #b61a15 !important;
+  background: var(--ds-color-danger-hover) !important;
   color: #eee !important;
 }
 .ui-btn-primary {
@@ -316,40 +316,40 @@ main section[class*="space-y-"] button:disabled,
   color: #fff !important;
 }
 .ui-btn-secondary {
-  border: 1px solid #cbd5e1 !important;
+  border: 1px solid var(--ds-color-border-strong) !important;
   background: #fff !important;
-  color: #475569 !important;
+  color: var(--ds-color-text-secondary) !important;
 }
 .ui-btn-secondary:hover:not(:disabled) {
-  border-color: #94a3b8 !important;
-  background: #f8fafc !important;
-  color: #0f172a !important;
+  border-color: var(--ds-color-text-muted) !important;
+  background: var(--ds-color-surface-subtle) !important;
+  color: var(--ds-color-text) !important;
 }
 
 /* Action spacing: View / Edit / Delete / status actions never touch. */
-main section[class*="space-y-"] table td:last-child div[class*="flex"],
-main section[class*="space-y-"] [data-action-group],
-main section[class*="space-y-"] header > div[class*="flex"] {
+.app-main > section table td:last-child div[class*="flex"],
+.app-main > section [data-action-group],
+.app-main > section header > div[class*="flex"] {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 6px !important;
 }
-main section[class*="space-y-"] table td:last-child button {
+.app-main > section table td:last-child button {
   min-height: var(--ui-control-height-sm);
   padding: 7px 11px;
   border-radius: 8px !important;
   white-space: nowrap;
   flex: 0 0 auto;
 }
-main section[class*="space-y-"] table td:last-child button + button {
+.app-main > section table td:last-child button + button {
   margin-inline-start: 0 !important;
 }
 
 /* RTL-safe date/time controls. */
-main section[class*="space-y-"] input[type="date"],
-main section[class*="space-y-"] input[type="time"],
-main section[class*="space-y-"] input[type="datetime-local"],
+.app-main > section input[type="date"],
+.app-main > section input[type="time"],
+.app-main > section input[type="datetime-local"],
 [role="dialog"] input[type="date"],
 [role="dialog"] input[type="time"],
 [role="dialog"] input[type="datetime-local"] {
@@ -357,14 +357,11 @@ main section[class*="space-y-"] input[type="datetime-local"],
   text-align: right;
   padding-inline-start: 44px;
 }
-main
-  section[class*="space-y-"]
+.app-main > section
   input[type="date"]::-webkit-calendar-picker-indicator,
-main
-  section[class*="space-y-"]
+.app-main > section
   input[type="time"]::-webkit-calendar-picker-indicator,
-main
-  section[class*="space-y-"]
+.app-main > section
   input[type="datetime-local"]::-webkit-calendar-picker-indicator,
 [role="dialog"] input[type="date"]::-webkit-calendar-picker-indicator,
 [role="dialog"] input[type="time"]::-webkit-calendar-picker-indicator,
@@ -380,8 +377,8 @@ main
 }
 
 /* Checkbox/radio rows: aligned control, label and spacing. */
-main section[class*="space-y-"] label:has(input[type="checkbox"]),
-main section[class*="space-y-"] label:has(input[type="radio"]),
+.app-main > section label:has(input[type="checkbox"]),
+.app-main > section label:has(input[type="radio"]),
 [role="dialog"] label:has(input[type="checkbox"]),
 [role="dialog"] label:has(input[type="radio"]) {
   display: inline-flex;
@@ -393,8 +390,8 @@ main section[class*="space-y-"] label:has(input[type="radio"]),
   cursor: pointer;
   font-weight: 500;
 }
-main section[class*="space-y-"] label:has(input[type="checkbox"]) input,
-main section[class*="space-y-"] label:has(input[type="radio"]) input,
+.app-main > section label:has(input[type="checkbox"]) input,
+.app-main > section label:has(input[type="radio"]) input,
 [role="dialog"] label:has(input[type="checkbox"]) input,
 [role="dialog"] label:has(input[type="radio"]) input {
   flex: 0 0 16px;
@@ -402,11 +399,10 @@ main section[class*="space-y-"] label:has(input[type="radio"]) input,
 }
 
 /* Inputs / selects / textareas. */
-main
-  section[class*="space-y-"]
+.app-main > section
   input:not([type="checkbox"]):not([type="radio"]),
-main section[class*="space-y-"] select,
-main section[class*="space-y-"] textarea,
+.app-main > section select,
+.app-main > section textarea,
 [role="dialog"] input:not([type="checkbox"]):not([type="radio"]),
 [role="dialog"] select,
 [role="dialog"] textarea {
@@ -421,57 +417,55 @@ main section[class*="space-y-"] textarea,
   line-height: 1.5;
   box-shadow: none;
   transition:
-    border-color 150ms ease,
-    box-shadow 150ms ease,
-    background-color 150ms ease;
+    border-color var(--ds-motion-normal) var(--ds-motion-ease),
+    box-shadow var(--ds-motion-normal) var(--ds-motion-ease),
+    background-color var(--ds-motion-normal) var(--ds-motion-ease);
 }
-main section[class*="space-y-"] textarea,
+.app-main > section textarea,
 [role="dialog"] textarea {
   min-height: 96px;
   resize: vertical;
 }
-main
-  section[class*="space-y-"]
+.app-main > section
   input:not([type="checkbox"]):not([type="radio"]):hover,
-main section[class*="space-y-"] select:hover,
-main section[class*="space-y-"] textarea:hover,
+.app-main > section select:hover,
+.app-main > section textarea:hover,
 [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):hover,
 [role="dialog"] select:hover,
 [role="dialog"] textarea:hover {
   border-color: var(--ui-border-hover) !important;
 }
-main
-  section[class*="space-y-"]
+.app-main > section
   input:not([type="checkbox"]):not([type="radio"]):focus,
-main section[class*="space-y-"] select:focus,
-main section[class*="space-y-"] textarea:focus,
+.app-main > section select:focus,
+.app-main > section textarea:focus,
 [role="dialog"] input:not([type="checkbox"]):not([type="radio"]):focus,
 [role="dialog"] select:focus,
 [role="dialog"] textarea:focus {
-  border-color: #93c5fd !important;
+  border-color: var(--ds-color-info-border) !important;
   box-shadow: 0 0 0 4px rgb(37 99 235 / 0.08) !important;
   outline: none;
 }
-main section[class*="space-y-"] input::placeholder,
-main section[class*="space-y-"] textarea::placeholder,
+.app-main > section input::placeholder,
+.app-main > section textarea::placeholder,
 [role="dialog"] input::placeholder,
 [role="dialog"] textarea::placeholder {
-  color: #94a3b8;
+  color: var(--ds-color-text-muted);
 }
-main section[class*="space-y-"] form label {
+.app-main > section form label {
   display: inline-block;
   margin-bottom: 6px;
   color: var(--ui-text-soft);
   font-size: 0.8125rem;
   font-weight: 600;
 }
-main section[class*="space-y-"] form fieldset,
+.app-main > section form fieldset,
 [role="dialog"] form fieldset {
   border-color: var(--ui-border);
   border-radius: 14px;
 }
-main section[class*="space-y-"] input[type="checkbox"],
-main section[class*="space-y-"] input[type="radio"],
+.app-main > section input[type="checkbox"],
+.app-main > section input[type="radio"],
 [role="dialog"] input[type="checkbox"],
 [role="dialog"] input[type="radio"] {
   width: 16px;
@@ -480,40 +474,40 @@ main section[class*="space-y-"] input[type="radio"],
   padding: 0;
   accent-color: var(--ui-primary);
 }
-main section[class*="space-y-"] [role="alert"],
+.app-main > section [role="alert"],
 [role="dialog"] [role="alert"] {
-  border: 1px solid #fecaca;
+  border: 1px solid var(--ds-color-danger-border);
   border-radius: 12px !important;
   background: var(--ui-danger-soft);
-  color: #b91c1c;
+  color: var(--ds-color-danger);
 }
 
 /* Cards / tables. */
-main section[class*="space-y-"] .rounded-lg.border.bg-white,
-main section[class*="space-y-"] .rounded-xl.border.bg-white,
-main section[class*="space-y-"] .rounded-2xl.border.bg-white {
+.app-main > section .rounded-lg.border.bg-white,
+.app-main > section .rounded-xl.border.bg-white,
+.app-main > section .rounded-2xl.border.bg-white {
   border-color: var(--ui-border) !important;
   border-radius: var(--ui-card-radius) !important;
   box-shadow: var(--ui-shadow-sm);
 }
-main section[class*="space-y-"] .overflow-x-auto {
+.app-main > section .overflow-x-auto {
   overflow-x: auto;
   border: 1px solid var(--ui-border);
   border-radius: var(--ui-card-radius);
   background: var(--ui-surface);
   scrollbar-width: thin;
 }
-main section[class*="space-y-"] table {
+.app-main > section table {
   direction: rtl;
   text-align: right;
   width: 100%;
   border-collapse: separate;
   border-spacing: 0;
 }
-main section[class*="space-y-"] table thead {
+.app-main > section table thead {
   background: var(--ui-surface-muted);
 }
-main section[class*="space-y-"] table th {
+.app-main > section table th {
   direction: rtl;
   text-align: right;
   padding: 12px 16px;
@@ -522,20 +516,20 @@ main section[class*="space-y-"] table th {
   font-weight: 700;
   white-space: nowrap;
 }
-main section[class*="space-y-"] table td {
+.app-main > section table td {
   direction: rtl;
   text-align: right;
   padding: 12px 16px;
-  border-color: #eef2f7 !important;
+  border-color: var(--ds-color-border-subtle) !important;
   vertical-align: middle;
 }
-main section[class*="space-y-"] table tbody tr {
-  transition: background-color 120ms ease;
+.app-main > section table tbody tr {
+  transition: background-color var(--ds-motion-fast) var(--ds-motion-ease);
 }
-main section[class*="space-y-"] table tbody tr:hover {
-  background: #f8fafc !important;
+.app-main > section table tbody tr:hover {
+  background: var(--ds-color-surface-subtle) !important;
 }
-main section[class*="space-y-"] span.rounded-full {
+.app-main > section span.rounded-full {
   display: inline-flex;
   align-items: center;
   min-height: 28px;
@@ -544,7 +538,7 @@ main section[class*="space-y-"] span.rounded-full {
   font-size: 0.75rem;
   font-weight: 600;
 }
-main section[class*="space-y-"] .bg-gray-50 {
+.app-main > section .bg-gray-50 {
   background: var(--ui-surface-muted) !important;
 }
 
@@ -558,7 +552,7 @@ select:focus-visible {
 }
 
 @media (max-width: 1023px) {
-  main section[class*="space-y-"] {
+  .app-main > section {
     padding-top: 20px;
   }
 }
@@ -566,23 +560,23 @@ select:focus-visible {
   body {
     overflow-x: hidden;
   }
-  main section[class*="space-y-"] {
+  .app-main > section {
     padding: 16px 14px 24px;
   }
-  main section[class*="space-y-"] > header:first-child,
-  main section[class*="space-y-"] > div:first-child {
+  .app-main > section > header:first-child,
+  .app-main > section > div:first-child {
     min-height: auto;
   }
-  main section[class*="space-y-"] h1 {
+  .app-main > section h1 {
     font-size: 1.3rem;
   }
-  main section[class*="space-y-"] table {
+  .app-main > section table {
     min-width: 680px;
   }
-  main section[class*="space-y-"] header > div[class*="flex"] {
+  .app-main > section header > div[class*="flex"] {
     width: 100%;
   }
-  main section[class*="space-y-"] header > div[class*="flex"] > button {
+  .app-main > section header > div[class*="flex"] > button {
     flex: 1 1 auto;
   }
 }
@@ -600,38 +594,38 @@ select:focus-visible {
   white-space: nowrap;
 }
 .ui-status-pending {
-  border-color: #fcd34d;
-  background: #fffbeb;
-  color: #a16207;
+  border-color: var(--ds-color-warning-border);
+  background: var(--ds-color-warning-soft);
+  color: var(--ds-color-warning-strong);
 }
 .ui-status-preparing {
-  border-color: #93c5fd;
-  background: #eff6ff;
-  color: #1d4ed8;
+  border-color: var(--ds-color-info-border);
+  background: var(--ds-color-info-soft);
+  color: var(--ds-color-info);
 }
 .ui-status-shipped {
-  border-color: #86efac;
-  background: #f0fdf4;
-  color: #15803d;
+  border-color: var(--ds-color-success-border);
+  background: var(--ds-color-success-soft);
+  color: var(--ds-color-success);
 }
 .ui-status-delivered {
-  border-color: #6ee7b7;
-  background: #ecfdf5;
-  color: #047857;
+  border-color: var(--ds-color-success-border-strong);
+  background: var(--ds-color-success-soft);
+  color: var(--ds-color-success-contrast);
 }
 .ui-status-cancelled {
-  border-color: #fca5a5;
-  background: #fef2f2;
-  color: #b91c1c;
+  border-color: var(--ds-color-danger-border);
+  background: var(--ds-color-danger-soft);
+  color: var(--ds-color-danger);
 }
 
 
 /* Minimal, consistent filter panels. All filters use visible labels and the same control rhythm. */
 .ui-filter-panel {
   padding: 18px !important;
-  border: 1px solid #e2e8f0 !important;
+  border: 1px solid var(--ds-color-border) !important;
   border-radius: 14px !important;
-  background: #f8fafc !important;
+  background: var(--ds-color-surface-subtle) !important;
   box-shadow: 0 1px 2px rgb(15 23 42 / 0.025) !important;
 }
 
@@ -651,7 +645,7 @@ select:focus-visible {
 .ui-filter-label {
   display: block;
   margin: 0 !important;
-  color: #475569 !important;
+  color: var(--ds-color-text-secondary) !important;
   font-size: 0.75rem !important;
   font-weight: 650 !important;
   line-height: 1.4;
@@ -664,30 +658,30 @@ select:focus-visible {
   min-width: 0;
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid #dbe3ee !important;
+  border: 1px solid var(--ds-color-border-control) !important;
   border-radius: 10px !important;
   background: #fff !important;
-  color: #0f172a;
+  color: var(--ds-color-text);
   font-size: 0.875rem;
   line-height: 1.5;
   box-shadow: none !important;
-  transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  transition: border-color var(--ds-motion-fast) var(--ds-motion-ease), box-shadow var(--ds-motion-fast) var(--ds-motion-ease), background-color var(--ds-motion-fast) var(--ds-motion-ease);
 }
 
 .ui-filter-panel input:hover,
 .ui-filter-panel select:hover {
-  border-color: #b8c6d8 !important;
+  border-color: var(--ds-color-border-hover) !important;
 }
 
 .ui-filter-panel input:focus,
 .ui-filter-panel select:focus {
-  border-color: #93b4f5 !important;
+  border-color: var(--ds-color-info-border) !important;
   box-shadow: 0 0 0 3px rgb(37 99 235 / 0.09) !important;
   outline: none;
 }
 
 .ui-filter-panel input::placeholder {
-  color: #94a3b8;
+  color: var(--ds-color-text-muted);
 }
 
 .ui-filter-actions {
@@ -697,25 +691,25 @@ select:focus-visible {
   gap: 8px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #e8edf4;
+  border-top: 1px solid var(--ds-color-border-subtle);
 }
 
 .ui-filter-clear {
   min-height: 36px !important;
   padding: 7px 12px !important;
-  border: 1px solid #dbe3ee !important;
+  border: 1px solid var(--ds-color-border-control) !important;
   border-radius: 9px !important;
   background: #fff !important;
-  color: #64748b !important;
+  color: var(--ds-color-text-muted) !important;
   font-size: 0.8125rem !important;
   font-weight: 600 !important;
   box-shadow: none !important;
 }
 
 .ui-filter-clear:hover {
-  border-color: #cbd5e1 !important;
-  background: #f1f5f9 !important;
-  color: #334155 !important;
+  border-color: var(--ds-color-border-strong) !important;
+  background: var(--ds-color-neutral-soft) !important;
+  color: var(--ds-color-neutral-strong) !important;
 }
 
 /* Keep semantic visit badges independent from the filter styles. */
@@ -738,15 +732,15 @@ select:focus-visible {
   line-height: 1.4;
   white-space: nowrap;
 }
-.ui-status-visit-draft { border-color: #fcd34d; background: #fffbeb; color: #a16207; }
-.ui-status-visit-completed { border-color: #86efac; background: #f0fdf4; color: #15803d; }
-.ui-status-visit-cancelled { border-color: #fca5a5; background: #fef2f2; color: #b91c1c; }
+.ui-status-visit-draft { border-color: var(--ds-color-warning-border); background: var(--ds-color-warning-soft); color: var(--ds-color-warning-strong); }
+.ui-status-visit-completed { border-color: var(--ds-color-success-border); background: var(--ds-color-success-soft); color: var(--ds-color-success); }
+.ui-status-visit-cancelled { border-color: var(--ds-color-danger-border); background: var(--ds-color-danger-soft); color: var(--ds-color-danger); }
 
 @media (max-width: 639px) {
-  main section[class*="space-y-"] > .grid:has(> input, > select),
-  main section[class*="space-y-"] > .grid:has(> label, > input, > select, > div > input, > div > select),
-  main section[class*="space-y-"] .rounded-xl.border.bg-white:has(> .grid:has(input, select)),
-  main section[class*="space-y-"] .rounded-xl.border.border-gray-200.bg-white:has(> .grid:has(input, select)) {
+  .app-main > section > .grid:has(> input, > select),
+  .app-main > section > .grid:has(> label, > input, > select, > div > input, > div > select),
+  .app-main > section .rounded-xl.border.bg-white:has(> .grid:has(input, select)),
+  .app-main > section .rounded-xl.border.border-gray-200.bg-white:has(> .grid:has(input, select)) {
     padding: 12px;
     gap: 10px;
   }

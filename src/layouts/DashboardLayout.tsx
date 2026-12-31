@@ -368,6 +368,15 @@ export function DashboardLayout() {
     window.addEventListener("notifications:changed", handler);
     return () => window.removeEventListener("notifications:changed", handler);
   }, [refreshUnreadCount]);
+  useEffect(() => {
+    if (!isSidebarOpen) return;
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsSidebarOpen(false);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [isSidebarOpen]);
+
   const closeMobileSidebar = () => setIsSidebarOpen(false);
   const roles = user?.roles ?? [];
   const permissions = user?.permissions ?? [];
@@ -438,7 +447,10 @@ export function DashboardLayout() {
         />
       ) : null}
       <aside
-        className={`fixed inset-y-0 right-0 z-50 flex w-[272px] flex-col border-l border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-transform duration-200 lg:translate-x-0 ${isSidebarOpen ? "translate-x-0" : "translate-x-full"}`}
+        id="primary-navigation"
+        data-open={isSidebarOpen}
+        aria-label="منوی اصلی"
+        className={`app-sidebar fixed inset-y-0 right-0 z-50 flex w-[var(--ds-sidebar-width)] flex-col border-l border-slate-200 bg-white shadow-xl shadow-slate-900/5 transition-transform duration-200 lg:translate-x-0 ${isSidebarOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         <div className="flex h-20 items-center gap-3 border-b border-slate-100 px-4">
           <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white-600 text-lg font-bold text-white shadow-lg shadow-blue-600/20">
@@ -526,13 +538,15 @@ export function DashboardLayout() {
         </div>
       </aside>
       <div
-        className="min-h-screen lg:pr-[272px]"
+        className="min-h-screen lg:pr-[var(--ds-sidebar-width)]"
       >
         <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur-xl">
           <div className="flex min-h-20 w-full min-w-0 items-center gap-2 px-3 sm:gap-3 md:px-6">
             <button
               type="button"
               aria-label="باز کردن منو"
+              aria-controls="primary-navigation"
+              aria-expanded={isSidebarOpen}
               onClick={() => setIsSidebarOpen(true)}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 lg:hidden"
             >
@@ -592,7 +606,7 @@ export function DashboardLayout() {
             </div>
           </div>
         </header>
-        <main className="min-h-[calc(100vh-5rem)]">
+        <main className="app-main min-h-[calc(100vh-5rem)]">
           <Outlet />
         </main>
       </div>

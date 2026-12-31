@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { Button } from "../../../design-system/components/Button";
 import { TableContainer } from "../../../design-system/components/TableContainer";
+import { StatusBadge } from "../../../design-system/components/StatusBadge";
 import React from "react";
 import { useAuth } from "../../auth";
 import { ApiError } from "../../../api/client";
@@ -31,18 +32,13 @@ function getStatusLabel(status: OrderReturn["status"]): string {
       return "لغو شده";
   }
 }
-function getStatusClass(status: OrderReturn["status"]): string {
+function getStatusVariant(status: OrderReturn["status"]): "neutral" | "warning" | "info" | "success" | "danger" {
   switch (status) {
-    case "draft":
-      return "bg-gray-100 text-gray-700";
-    case "pending":
-      return "bg-yellow-100 text-yellow-700";
-    case "confirmed":
-      return "bg-blue-100 text-blue-700";
-    case "completed":
-      return "bg-green-100 text-green-700";
-    case "cancelled":
-      return "bg-red-100 text-red-700";
+    case "draft": return "neutral";
+    case "pending": return "warning";
+    case "confirmed": return "info";
+    case "completed": return "success";
+    case "cancelled": return "danger";
   }
 }
 function getReturnTotal(orderReturn: OrderReturn): number {
@@ -131,11 +127,9 @@ export function OrderReturnTable({
                   {formatNumber(getReturnTotal(orderReturn))}
                 </td>
                 <td className="px-5 py-4">
-                  <span
-                    className={`inline-flex rounded-full px-3 py-1 text-xs font-medium ${getStatusClass(orderReturn.status)}`}
-                  >
+                  <StatusBadge variant={getStatusVariant(orderReturn.status)}>
                     {getStatusLabel(orderReturn.status)}
-                  </span>
+                  </StatusBadge>
                 </td>
                 <td className="px-5 py-4">
                   {orderReturn.delivered_at ? (

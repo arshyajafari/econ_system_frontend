@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { StatusBadge } from '../../../design-system/components/StatusBadge';
 import { formatJalaliDateTime } from '../../../utils/date';
 import type {
     DashboardRecent,
@@ -13,7 +14,7 @@ type RecentPanelProps = { title: string; children: ReactNode; wide?: boolean };
 function RecentPanel({ title, children, wide = false }: RecentPanelProps) {
     return (
         <section
-            className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm shadow-slate-900/[0.03] ${wide ? 'lg:col-span-2' : ''}`}
+            className={`min-w-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[var(--ds-shadow-card)] ${wide ? 'lg:col-span-2' : ''}`}
         >
             <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
                 <h2 className="m-0 text-base font-bold text-slate-800">{title}</h2>
@@ -52,11 +53,7 @@ function RecentItemContent({ title, subtitle }: { title: ReactNode; subtitle: Re
     );
 }
 function RecentStatus({ children }: { children: ReactNode }) {
-    return (
-        <span className="shrink-0 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
-            {children}
-        </span>
-    );
+    return <StatusBadge variant="neutral" className="shrink-0">{children}</StatusBadge>;
 }
 function formatAmount(value: number): string {
     return new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 2 }).format(value);

@@ -43,10 +43,10 @@ export function ExpensesTable({
         </thead>
         <tbody className="divide-y divide-gray-100">
           {loading ? (
-            <tr><td colSpan={7} className="px-5 py-12 text-center text-gray-500">در حال دریافت هزینه‌ها...</td></tr>
+            <tr><td colSpan={6} className="px-5 py-12 text-center text-gray-500">در حال دریافت هزینه‌ها...</td></tr>
           ) : null}
           {!loading && expenses.length === 0 ? (
-            <tr><td colSpan={7} className="px-5 py-12 text-center text-gray-500">هزینه‌ای پیدا نشد.</td></tr>
+            <tr><td colSpan={6} className="px-5 py-12 text-center text-gray-500">هزینه‌ای پیدا نشد.</td></tr>
           ) : null}
           {!loading
             ? sortTableRecords(expenses).map((expense) => (
