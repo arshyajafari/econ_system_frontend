@@ -1,15 +1,21 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TableContainer } from '../../../design-system/components/TableContainer';
 import { Button } from '../../../design-system/components/Button';
+import { StatusBadge } from '../../../design-system/components/StatusBadge';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../../api/client';
 import { useAuth } from '../../auth';
 import { BackButton } from '../../../components/BackButton';
 import { cancelInvoice, getInvoice, issueInvoice, updateInvoice } from '../services/invoicesApi';
 import type { Invoice } from '../types/invoice';
-import { invoiceStatusLabel, getInvoiceStatusClass } from '../types/invoice';
+import { invoiceStatusLabel } from '../types/invoice';
 const nf = new Intl.NumberFormat('fa-IR');
 const money = (v: number | string) => nf.format(Number(v || 0));
+function invoiceStatusVariant(status: Invoice['status']): 'neutral' | 'success' | 'danger' {
+    if (status === 'issued') return 'success';
+    if (status === 'cancelled') return 'danger';
+    return 'neutral';
+}
 export function InvoiceDetailsPage() {
     const { id } = useParams<{ id: string }>();
     const navigate = useNavigate();
@@ -116,11 +122,9 @@ export function InvoiceDetailsPage() {
                         <h1 className="break-words text-xl font-bold leading-8 text-gray-900 md:text-2xl">
                             فاکتور {invoice.code}
                         </h1>
-                        <span
-                            className={`inline-flex rounded-full mx-2 px-3 py-1.5 text-xs font-medium ${getInvoiceStatusClass(invoice.status)}`}
-                        >
+                        <StatusBadge variant={invoiceStatusVariant(invoice.status)} className="mx-2">
                             {invoiceStatusLabel(invoice.status)}
-                        </span>
+                        </StatusBadge>
                     </div>
                 </div>
                 <div className="w-full flex justify-end">
