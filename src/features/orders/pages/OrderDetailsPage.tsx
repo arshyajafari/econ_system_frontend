@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Button } from '../../../design-system/components/Button';
+import { StatusBadge } from '../../../design-system/components/StatusBadge';
 import { TableContainer } from '../../../design-system/components/TableContainer';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useAuth } from '../../auth';
@@ -32,18 +33,13 @@ function getOrderSubtotal(order: Order): number {
 function getOrderFinalAmount(order: Order): number {
     return Number(order.final_amount ?? getOrderSubtotal(order));
 }
-function getStatusClass(status: Order['status']): string {
+function getStatusVariant(status: Order['status']): 'neutral' | 'warning' | 'info' | 'danger' | 'success' {
     switch (status) {
-        case 'draft':
-            return 'bg-gray-100 text-gray-700';
-        case 'pending':
-            return 'bg-yellow-100 text-yellow-700';
-        case 'confirmed':
-            return 'bg-blue-100 text-blue-700';
-        case 'cancelled':
-            return 'bg-red-100 text-red-700';
-        case 'completed':
-            return 'bg-green-100 text-green-700';
+        case 'draft': return 'neutral';
+        case 'pending': return 'warning';
+        case 'confirmed': return 'info';
+        case 'cancelled': return 'danger';
+        case 'completed': return 'success';
     }
 }
 
@@ -133,11 +129,9 @@ export function OrderDetailsPage() {
                     <h1 className="break-words text-xl font-bold leading-8 text-gray-900 md:text-2xl">
                         سفارش {order.code}
                     </h1>
-                    <span
-                        className={`inline-flex rounded-full mx-2 px-3 py-1.5 text-xs font-medium ${getStatusClass(order.status)}`}
-                    >
+                    <StatusBadge variant={getStatusVariant(order.status)} className="mx-2">
                         {getOrderStatusLabel(order.status)}
-                    </span>
+                    </StatusBadge>
                 </div>
                 <div className="w-full border-t border-gray-100">
                     <p className="break-words text-sm leading-6 text-gray-500">
