@@ -461,12 +461,12 @@ nav[aria-label="صفحه‌بندی"] {
 @media (max-width: 1023px) {
   .app-sidebar[data-open="false"] {
     visibility: hidden;
-    transition: transform 200ms ease, visibility 0s linear 200ms;
+    transition: transform var(--ds-motion-normal) var(--ds-motion-ease), visibility 0s linear var(--ds-motion-normal);
   }
 
   .app-sidebar[data-open="true"] {
     visibility: visible;
-    transition: transform 200ms ease, visibility 0s;
+    transition: transform var(--ds-motion-normal) var(--ds-motion-ease), visibility 0s;
   }
 }
 
