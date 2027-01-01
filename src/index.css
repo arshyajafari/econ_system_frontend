@@ -122,15 +122,26 @@ button:disabled {
   background: var(--ds-color-text-muted);
 }
 
-.app-main > section {
+.app-main {
+  min-width: 0;
   width: 100%;
-  max-width: var(--ui-page-max);
-  margin-inline: auto;
-  padding: 24px var(--ui-page-x) 36px;
 }
 
+.app-main > section {
+  width: 100%;
+  max-width: var(--ds-page-max-width);
+  min-width: 0;
+  margin-inline: auto;
+  padding: clamp(16px, 2vw, 28px) var(--ds-page-inline-padding) 36px;
+}
+
+/* Only actual page-heading rows receive header sizing. A first-child alert,
+   card, or loading panel must retain its own natural layout and height. */
 .app-main > section > header:first-child,
-.app-main > section > div:first-child {
+.app-main > section > div:first-child:has(> h1),
+.app-main > section > div:first-child:has(> div > h1),
+.app-main > section > div:first-child:has(> div > div > h1) {
+  min-width: 0;
   min-height: 58px;
   align-items: center;
   gap: 12px;
@@ -145,12 +156,10 @@ button:disabled {
   letter-spacing: -0.02em;
 }
 .app-main > section h2 {
-  color: var(--ui-text);
   font-weight: 700;
 }
-.app-main > section p {
-  color: var(--ui-muted);
-}
+/* Paragraph colors remain component-owned so success, warning and error
+   messages are not flattened to the muted body color. */
 .app-main h1 + p {
   display: block;
 }
