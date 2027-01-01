@@ -65,6 +65,27 @@
   color: var(--ds-color-danger);
 }
 
+/* Numeric values in summary cards scale to the card's actual width. This keeps
+   long Persian-formatted amounts on one line without clipping or widening grids. */
+.ui-metric-card {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.ui-metric-value {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: normal;
+  white-space: nowrap;
+  font-size: clamp(0.75rem, 8cqi, 1.5rem);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.35;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: right;
+}
+
 /* Semantic status badges; feature modules choose the correct meaning. */
 .ui-status-badge {
   display: inline-flex;
