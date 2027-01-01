@@ -26,9 +26,9 @@ function ReportCard({
   unit: string;
 }) {
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-4">
+    <div className="ui-metric-card rounded-xl border border-gray-200 bg-white p-4">
       <div className="text-xs text-gray-500">{label}</div>
-      <div className="mt-2 text-xl font-bold text-gray-900">{value}</div>
+      <div dir="ltr" className="ui-metric-value mt-2 font-bold text-gray-900">{value}</div>
       <div className="mt-1 text-xs text-gray-400">{unit}</div>
     </div>
   );
