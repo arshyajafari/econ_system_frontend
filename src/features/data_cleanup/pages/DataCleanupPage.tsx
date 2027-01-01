@@ -195,7 +195,7 @@ export function DataCleanupPage() {
                 )}
                 <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-sm">
                     <span className="text-slate-600">مجموع رکوردهای انتخاب‌شده در پیش‌نمایش</span>
-                    <strong className="text-lg tabular-nums text-slate-900">
+                    <strong dir="ltr" className="shrink-0 whitespace-nowrap text-lg tabular-nums text-slate-900">
                         {numberFormat.format(selectedCount)}
                     </strong>
                 </div>
