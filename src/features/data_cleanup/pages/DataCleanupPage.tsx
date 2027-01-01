@@ -186,7 +186,7 @@ export function DataCleanupPage() {
                                                 : 'قابل بررسی و انتخاب'}
                                         </span>
                                     </span>
-                                    <strong className="text-lg tabular-nums text-slate-900">
+                                    <strong dir="ltr" className="shrink-0 whitespace-nowrap text-lg tabular-nums text-slate-900">
                                         {numberFormat.format(item.count)}
                                     </strong>
                                 </label>
