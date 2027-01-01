@@ -32,7 +32,7 @@ const toneClasses = {
 
 function SummaryCard({ label, value, hint, tone = 'blue' }: SummaryCardProps) {
     return (
-        <article className="dashboard-card group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[var(--ds-shadow-card)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--ds-shadow-card-hover)] sm:p-5">
+        <article className="ui-metric-card dashboard-card group min-w-0 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[var(--ds-shadow-card)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[var(--ds-shadow-card-hover)] sm:p-5">
             <div className="flex min-w-0 items-start justify-between gap-3">
                 <span className="min-w-0 text-sm font-medium leading-6 text-slate-600">{label}</span>
                 <span
@@ -42,7 +42,7 @@ function SummaryCard({ label, value, hint, tone = 'blue' }: SummaryCardProps) {
                     {tone === 'green' ? '✓' : tone === 'red' ? '!' : tone === 'orange' ? '◷' : '↗'}
                 </span>
             </div>
-            <strong className="mt-3 block break-words text-xl font-bold tabular-nums tracking-tight text-slate-900 sm:mt-4 sm:text-2xl">
+            <strong dir="ltr" className="ui-metric-value mt-3 font-bold tracking-tight text-slate-900 sm:mt-4">
                 {value}
             </strong>
             {hint ? <span className="mt-1 block text-xs leading-5 text-slate-500">{hint}</span> : null}
