@@ -79,10 +79,10 @@ export function CustomerLedgerSummary({
       {[...items, averageDueDateItem, closingBalanceItem].map((item) => (
         <div
           key={item.title}
-          className="rounded-xl border border-gray-200 bg-white p-5"
+          className="ui-metric-card rounded-xl border border-gray-200 bg-white p-5"
         >
           <p className="text-sm text-gray-500">{item.title}</p>
-          <p className={`mt-2 text-xl font-bold ${item.valueClass}`}>
+          <p dir="ltr" className={`ui-metric-value mt-2 font-bold ${item.valueClass}`}>
             {item.value}
           </p>
         </div>
