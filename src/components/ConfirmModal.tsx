@@ -38,7 +38,7 @@ export function ConfirmModal({
 
     document.body.style.overflow = "hidden";
     const initialFocus =
-      dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]") ??
+      dialogRef.current?.querySelector<HTMLElement>("[data-autofocus]:not([disabled])") ??
       dialogRef.current?.querySelector<HTMLElement>(focusableSelector);
     (initialFocus ?? dialogRef.current)?.focus();
 
