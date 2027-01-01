@@ -91,7 +91,7 @@ export function CustomerLedgerTable({
   return (
     <div className="space-y-2">
       <TableContainer aria-label="گردش حساب مشتری">
-        <table className="min-w-full text-right text-sm">
+        <table className="min-w-[900px] w-full text-right text-sm">
           <thead className="border-b border-gray-200 bg-gray-50">
             <tr>
               {["تاریخ", "شرح", "بدهکار", "بستانکار", "مانده", "منبع"].map(

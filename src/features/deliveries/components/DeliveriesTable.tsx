@@ -1,4 +1,6 @@
 import { Button } from "../../../design-system/components/Button";
+import { StatusBadge } from "../../../design-system/components/StatusBadge";
+import { TableContainer } from "../../../design-system/components/TableContainer";
 import { sortTableRecords } from "../../../utils/date";
 import { getDeliveryStatusLabel } from "../types/delivery";
 import type { Delivery, DeliveryStatus } from "../types/delivery";
@@ -14,7 +16,6 @@ type DeliveriesTableProps = {
   canApproveDelivery: boolean;
   detailsLoading: boolean;
   actionId: string | null;
-  getStatusClass: (status: DeliveryStatus) => string;
   onOpenDetails: (delivery: Delivery) => void;
   onEdit: (delivery: Delivery) => void;
   onDelete: (delivery: Delivery) => void;
@@ -23,14 +24,24 @@ type DeliveriesTableProps = {
   formatDate: (value: string | null) => string;
 };
 
+function getStatusVariant(status: DeliveryStatus): "warning" | "info" | "success" | "danger" {
+  switch (status) {
+    case "pending": return "warning";
+    case "preparing": return "info";
+    case "shipped": return "info";
+    case "delivered": return "success";
+    case "cancelled": return "danger";
+  }
+}
+
 export function DeliveriesTable({
   items, loading, canOperate, isAdmin, isDeliveryOperator, canApproveDelivery,
-  detailsLoading, actionId, getStatusClass, onOpenDetails, onEdit, onDelete,
+  detailsLoading, actionId, onOpenDetails, onEdit, onDelete,
   onAction, onHandoff, formatDate,
 }: DeliveriesTableProps) {
   return (
-    <div className="overflow-x-auto rounded-xl border bg-white">
-      <table className="min-w-full text-right text-sm">
+    <TableContainer aria-label="جدول ارسال‌ها">
+      <table className="min-w-[1050px] w-full text-right text-sm">
         <thead className="bg-gray-50">
           <tr>{["سفارش", "گیرنده", "کارمند", "وضعیت", "زمان", "عملیات"].map((heading) => <th key={heading} className="px-4 py-3">{heading}</th>)}</tr>
         </thead>
@@ -40,7 +51,7 @@ export function DeliveriesTable({
               <td className="px-4 py-3">{delivery.order?.code ?? "—"}<div className="text-xs text-gray-500">{delivery.customer?.name ?? ""}</div></td>
               <td className="px-4 py-3">{delivery.recipient_name || "در انتظار ثبت گیرنده"}<div className="text-xs text-gray-500">{delivery.recipient_phone ?? "—"}</div></td>
               <td className="px-4 py-3">{delivery.employee?.name ?? "—"}</td>
-              <td className="px-4 py-3"><span className={`ui-status-pill ${getStatusClass(delivery.status)}`}>{getDeliveryStatusLabel(delivery.status)}</span></td>
+              <td className="px-4 py-3"><StatusBadge variant={getStatusVariant(delivery.status)}>{getDeliveryStatusLabel(delivery.status)}</StatusBadge></td>
               <td className="px-4 py-3">{formatDate(delivery.delivered_at ?? delivery.shipped_at ?? delivery.prepared_at ?? delivery.created_at)}</td>
               <td className="px-4 py-3">
                 <div className="flex flex-wrap items-center gap-1.5">
@@ -70,6 +81,6 @@ export function DeliveriesTable({
           ))}
         </tbody>
       </table>
-    </div>
+    </TableContainer>
   );
 }

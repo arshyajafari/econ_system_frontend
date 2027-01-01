@@ -212,21 +212,6 @@ export function DeliveriesPage() {
         }
     };
 
-    const getStatusClass = (s: DeliveryStatus) => {
-        switch (s) {
-            case 'pending':
-                return 'ui-status-pending';
-            case 'preparing':
-                return 'ui-status-preparing';
-            case 'shipped':
-                return 'ui-status-shipped';
-            case 'delivered':
-                return 'ui-status-delivered';
-            case 'cancelled':
-                return 'ui-status-cancelled';
-        }
-    };
-
     const startEdit = (d: Delivery) => {
         setEditing(d);
         setIsFormOpen(true);
@@ -386,7 +371,6 @@ export function DeliveriesPage() {
                 canApproveDelivery={canApproveDelivery}
                 detailsLoading={detailsLoading}
                 actionId={actionId}
-                getStatusClass={getStatusClass}
                 onOpenDetails={(delivery) => void openDetails(delivery)}
                 onEdit={startEdit}
                 onDelete={setDeleteTarget}

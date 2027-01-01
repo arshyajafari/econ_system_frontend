@@ -56,7 +56,7 @@ export function DashboardPage() {
 
     return (
         <section className="space-y-6 p-4 md:p-6 xl:p-8">
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+            <div className="flex min-w-0 flex-col gap-3 sm:gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="w-full">
                     <h1 className="text-xl font-bold tracking-tight text-slate-900 md:text-2xl">
                         سلام، وقت بخیر 👋
@@ -72,7 +72,7 @@ export function DashboardPage() {
                         void loadDashboard();
                     }}
                     disabled={isLoading}
-                    className="self-start rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {isLoading ? 'در حال بروزرسانی...' : 'بروزرسانی اطلاعات'}
                 </Button>

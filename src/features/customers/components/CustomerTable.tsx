@@ -1,5 +1,6 @@
 import { Button } from "../../../design-system/components/Button";
 import { TableContainer } from "../../../design-system/components/TableContainer";
+import { StatusSelect } from "../../../design-system/components/StatusSelect";
 import { sortTableRecords } from "../../../utils/date";
 import type { Customer, CustomerStatus } from "../types/customer";
 
@@ -22,6 +23,19 @@ const statusLabels: Record<CustomerStatus, string> = {
   inactive: "غیرفعال",
   blocked: "مسدود",
 };
+
+const statusOptions = Object.entries(statusLabels).map(([value, label]) => ({
+  value: value as CustomerStatus,
+  label,
+}));
+
+function statusVariant(status: CustomerStatus): "success" | "neutral" | "danger" {
+  switch (status) {
+    case "active": return "success";
+    case "inactive": return "neutral";
+    case "blocked": return "danger";
+  }
+}
 
 const typeLabels: Record<Customer["type"], string> = {
   pharmacy: "داروخانه",
@@ -62,8 +76,8 @@ export function CustomerTable({
   }
 
   return (
-    <TableContainer>
-        <table className="min-w-full text-right text-sm">
+    <TableContainer aria-label="جدول مشتریان">
+        <table className="min-w-[900px] w-full text-right text-sm">
           <thead className="border-b border-gray-200 bg-gray-50">
             <tr>
               <th className="whitespace-nowrap px-4 py-3 font-semibold text-gray-700">
@@ -122,24 +136,14 @@ export function CustomerTable({
                   </td>
 
                   <td className="whitespace-nowrap px-4 py-3">
-                    <select
+                    <StatusSelect<CustomerStatus>
                       aria-label={`تغییر وضعیت ${customer.customer_name}`}
                       value={customer.status}
+                      options={statusOptions}
+                      variantFor={statusVariant}
                       disabled={isPending || !canChangeStatus}
-                      onChange={(event) =>
-                        onStatusChange(
-                          customer,
-                          event.target.value as CustomerStatus,
-                        )
-                      }
-                      className="rounded-full border-0 bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 outline-none disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                      {Object.entries(statusLabels).map(([value, label]) => (
-                        <option key={value} value={value}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(status) => onStatusChange(customer, status)}
+                    />
 
                     {isStatusPending ? (
                       <span className="mr-2 text-xs text-gray-400">

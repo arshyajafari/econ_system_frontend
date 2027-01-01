@@ -6,3 +6,5 @@ export { StatusBadge } from "./StatusBadge";
 export type { StatusBadgeProps, StatusBadgeVariant } from "./StatusBadge";
 export { TableContainer } from "./TableContainer";
 export type { TableContainerProps } from "./TableContainer";
+export { StatusSelect } from "./StatusSelect";
+export type { StatusSelectProps, StatusSelectOption } from "./StatusSelect";
