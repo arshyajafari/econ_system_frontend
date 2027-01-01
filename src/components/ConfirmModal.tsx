@@ -103,7 +103,7 @@ export function ConfirmModal({
         aria-modal="true"
         aria-labelledby="confirm-modal-title"
         aria-describedby="confirm-modal-description"
-        className="relative w-full max-w-md overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white shadow-2xl"
         dir="rtl"
         onMouseDown={(event) => event.stopPropagation()}
       >
@@ -123,7 +123,7 @@ export function ConfirmModal({
                 </svg>
               ) : (
                 <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v4m0 4h.01M10.3 4.6 3.8 16a2 2 0 0 0 1.74 3h12.92a2 2 0 0 0 1.74-3L13.7 4.6a2 2 0 0 0-3.4 0Z" />
+                  <path strokeLinecap="round" strokeLinejoin="round" d="m5 12 4 4L19 6" />
                 </svg>
               )}
             </div>
