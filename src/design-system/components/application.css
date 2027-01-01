@@ -8,7 +8,16 @@
   margin-inline: auto;
 }
 
-.app-main > section > header:first-child {
+.app-main > section > header:first-child,
+.app-main > section > div:first-child:has(> h1),
+.app-main > section > div:first-child:has(> div > h1),
+.app-main > section > div:first-child:has(> div > div > h1) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-width: 0;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--ds-color-border);
 }
@@ -71,7 +80,7 @@
 }
 
 .ui-table-container,
-.app-main > section .overflow-x-auto {
+.app-main > section .overflow-x-auto:has(> table) {
   border: 1px solid var(--ds-color-border) !important;
   border-radius: var(--ds-radius-card) !important;
   background: var(--ds-color-surface);
@@ -79,7 +88,7 @@
 }
 
 .ui-table-container > table th,
-.app-main > section .overflow-x-auto table th {
+.app-main > section .overflow-x-auto:has(> table) > table th {
   padding: 14px 16px;
   background: var(--ds-color-surface-subtle);
   color: var(--ds-color-text-secondary) !important;
@@ -88,18 +97,18 @@
 }
 
 .ui-table-container > table td,
-.app-main > section .overflow-x-auto table td {
+.app-main > section .overflow-x-auto:has(> table) > table td {
   padding: 13px 16px;
   border-top: 1px solid var(--ds-color-border-subtle) !important;
 }
 
 .ui-table-container > table tbody tr:nth-child(even),
-.app-main > section .overflow-x-auto table tbody tr:nth-child(even) {
+.app-main > section .overflow-x-auto:has(> table) > table tbody tr:nth-child(even) {
   background: var(--ds-color-surface-subtle);
 }
 
 .ui-table-container > table tbody tr:hover,
-.app-main > section .overflow-x-auto table tbody tr:hover {
+.app-main > section .overflow-x-auto:has(> table) > table tbody tr:hover {
   background: var(--ds-color-primary-soft) !important;
 }
 
